@@ -72,7 +72,7 @@ def pressure_drop_pct(static_psi: float, residual_psi: float) -> float:
 
 
 def flow_pressure_curve(test_flow_gpm: float, static_psi: float, residual_psi: float,
-                        step_psi: float = 5.0) -> list[dict]:
+                        step_psi: float = 2.0) -> list[dict]:
     """Points (residual pressure, projected flow) from static down to 0 psi, for the chart.
 
     Includes the measured test point and the rating point.

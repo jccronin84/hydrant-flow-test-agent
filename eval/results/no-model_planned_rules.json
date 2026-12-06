@@ -5,33 +5,29 @@
   "mode": "planned",
   "extractor": "rules",
   "tests": 15,
-  "field_accuracy_pct": 84.9,
+  "field_accuracy_pct": 85.7,
   "escalation_recall_pct": 80.0,
   "flag_recall_pct": 100.0,
-  "false_alarms": 5,
+  "false_alarms": 4,
   "mean_seconds_per_test": 0.0,
   "guard_fallbacks": 0
  },
  "cases": [
   {
    "case": "email_01",
-   "fields_ok": "10/11",
-   "misses": [
-    "residual_hydrant_id: expected 'HYD-1003', got None"
-   ],
+   "fields_ok": "11/11",
+   "misses": [],
    "expected": [],
-   "raised": [
-    "ESC_MISSING_FIELD"
-   ],
-   "false_alarms": [
-    "ESC_MISSING_FIELD"
-   ],
+   "raised": [],
+   "false_alarms": [],
    "seconds": 0.0,
    "trace": [
     "read_submission",
     "extract_fields",
     "lookup_hydrant",
     "find_work_order",
+    "compute_flow",
+    "check_history",
     "stage_record"
    ],
    "fallback": false

@@ -66,7 +66,7 @@ def extract_with_rules(text: str) -> FieldTest:
     """
     t = text
     g = lambda pat: (m.group(1) if (m := re.search(pat, t, re.I)) else None)
-    resid = g(r"(?:residual|test)\s*(?:\(test\)\s*)?hydrant(?:\s*ID)?\s*[:=]?\s*([A-Z]+-?\d+)") or \
+    resid = g(r"(?:residual|test)\s*(?:\((?:test|residual)\)\s*)?hydrant(?:\s*ID)?\s*[:=]?\s*([A-Z]+-?\d+)") or \
         g(r"residual gauge was on\s+([A-Z]+-\d+)")
     flow = re.findall(r"flow hydrant(?:\s*ID\(s\))?\s*[:=]?\s*([A-Z]+-\d+(?:\s*,\s*[A-Z]+-\d+)*)", t, re.I)
     flow_ids = [s.strip() for s in flow[0].split(",")] if flow else []
