@@ -1,0 +1,139 @@
+# Clause registry: the citable rules this agent uses.
+#
+# Every finding the agent produces cites one of these IDs. Paraphrases are in the
+# author's own words; the licensed source documents live in standards/ (gitignored).
+#
+# BEFORE SUBMITTING: fill in `clause` and `page` from your own copy of each
+# document and set `verified: true`. Entries with verified: false are shown in
+# the app with a "clause reference not yet verified" note.
+#
+# `value` holds any numeric threshold the Python code uses. calcs.py and
+# checks.py read thresholds from here so the code and the citation cannot drift.
+
+clauses:
+  - id: NFPA291-PITOT-FLOW
+    source: NFPA 291
+    clause: TBD
+    page: null
+    verified: false
+    paraphrase: >-
+      Discharge from an open hydrant outlet is computed from the pitot pressure,
+      the outlet's inside diameter and the outlet coefficient:
+      Q = 29.83 x C x d^2 x sqrt(P).
+    value: 29.83
+
+  - id: NFPA291-PROJECTION
+    source: NFPA 291
+    clause: TBD
+    page: null
+    verified: false
+    paraphrase: >-
+      Flow available at a chosen residual pressure is projected from the test flow
+      using the ratio of pressure drops raised to the 0.54 power.
+    value: 0.54
+
+  - id: NFPA291-RATING-PRESSURE
+    source: NFPA 291
+    clause: TBD
+    page: null
+    verified: false
+    paraphrase: >-
+      Available flow is reported at a 20 psi residual pressure. Where static
+      pressure is low, the source calculator reports at half of static instead
+      (applied when static is below 40 psi).
+    value: 20
+
+  - id: NFPA291-MIN-DROP
+    source: NFPA 291
+    clause: TBD
+    page: null
+    verified: false
+    paraphrase: >-
+      For reliable projection, the test should lower the residual pressure by at
+      least 10 psi below static. Smaller drops make the projection sensitive to
+      gauge reading error.
+    value: 10
+
+  - id: M17-OUTLET-COEFFICIENT
+    source: AWWA M17
+    clause: TBD
+    page: null
+    verified: false
+    paraphrase: >-
+      The outlet coefficient depends on the shape of the outlet where it meets
+      the hydrant barrel: smooth and rounded 0.9, square and sharp 0.8, square
+      and projecting into the barrel 0.7.
+    value: [0.9, 0.8, 0.7]
+
+  - id: M17-TEST-RECORD
+    source: AWWA M17
+    clause: TBD
+    page: null
+    verified: false
+    paraphrase: >-
+      A flow test record identifies the residual (test) hydrant and the flow
+      hydrants, and records the static pressure before flowing, the residual
+      pressure while flowing, and the pitot pressure and outlet size at each
+      flowing outlet, with the date and time of the test.
+
+  - id: M31-FIRE-FLOW-RESIDUAL
+    source: AWWA M31
+    clause: TBD
+    page: null
+    verified: false
+    paraphrase: >-
+      Fire flow availability is judged at a minimum residual pressure of 20 psi
+      in the distribution system while the fire flow is drawn.
+    value: 20
+
+  - id: M32-FIELD-TEST-USE
+    source: AWWA M32
+    clause: TBD
+    page: null
+    verified: false
+    paraphrase: >-
+      Hydrant flow tests are used to calibrate and check hydraulic models. Test
+      results reflect system operation at the time of the test (tank levels,
+      pumps, demands), so conditions should be documented with each test.
+
+  # Utility rules: owner-defined operating practice for this agent (not from a standard).
+  - id: UTIL-REQUIRED-FIELDS
+    source: Utility practice (this project)
+    clause: n/a
+    page: null
+    verified: true
+    paraphrase: >-
+      A record cannot be computed without the residual hydrant ID, static
+      pressure, residual pressure, and the diameter and pitot pressure of at least
+      one flowing outlet. Missing any of these is escalated to an engineer.
+
+  - id: UTIL-STATIC-CHANGE
+    source: Utility practice (this project)
+    clause: n/a
+    page: null
+    verified: true
+    paraphrase: >-
+      A static pressure more than 10 psi different from the hydrant's previous
+      approved test is flagged for review; it may reflect an operational change,
+      a new improvement, or a reading error.
+    value: 10
+
+  - id: UTIL-LARGE-MAIN
+    source: Utility practice (this project)
+    clause: n/a
+    page: null
+    verified: true
+    paraphrase: >-
+      On mains 16 inches and larger, a single flowing outlet often cannot produce
+      a meaningful pressure drop. When the drop is small on a large main, the
+      report suggests flowing more outlets or hydrants in future tests.
+    value: 16
+
+  - id: UTIL-HUMAN-APPROVAL
+    source: Utility practice (this project)
+    clause: n/a
+    page: null
+    verified: true
+    paraphrase: >-
+      Only an engineer may add a test to the official log or release a report.
+      The agent prepares drafts and staged records only.
