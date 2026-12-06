@@ -1,0 +1,21 @@
+# Licensed standards (AWWA M17/M31/M32, NFPA 291) - never commit
+standards/*
+!standards/README.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime data
+*.sqlite
+*.db
+data/runtime/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
