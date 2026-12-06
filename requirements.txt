@@ -1,0 +1,9 @@
+pydantic>=2.7
+pyyaml>=6
+pypdf>=4
+reportlab>=4
+streamlit>=1.45
+openai>=1.40
+rank_bm25>=0.2.2
+pandas>=2
+pytest>=8

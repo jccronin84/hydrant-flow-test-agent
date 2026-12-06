@@ -1,0 +1,32 @@
+# Adoption brief (draft)
+
+**For:** distribution engineering manager, Pinecrest Water Utility (fictional).
+
+## The number
+Today an engineer spends about **30 minutes** per flow test to log it and run the calculation, and about
+**60 minutes** to produce a document to share. With the agent, the engineer reviews a staged record,
+opens the original, and approves: target about **5 minutes** per test.
+
+| | Current | With agent |
+|---|---|---|
+| Minutes per test, logged and calculated | 30 | TBD (measure) |
+| Minutes per test, with shareable document | 60 | TBD (measure) |
+| Tests where history is available on request | rarely | every approved test |
+
+*Fill in from timed reviews and `eval/results/`.*
+
+## Evaluation results (15 seeded tests)
+| Configuration | Field accuracy | Escalation recall | Flag recall | False alarms | Seconds per test |
+|---|---|---|---|---|---|
+| No model (regex baseline) | 85.7% | 80% | 100% | 4 | <1 |
+| qwen2.5:7b, planned | TBD | TBD | TBD | TBD | TBD |
+| qwen2.5:7b, agentic | TBD | TBD | TBD | TBD | TBD |
+| llama3.2:3b, planned | TBD | TBD | TBD | TBD | TBD |
+
+## What it does not do
+See README "What it does not do". It is not a hydraulic model, not a fire-flow approval, and it never
+writes to GIS, CMMS or the official log without an engineer.
+
+## Where it breaks
+Informal wording, pressures without units, and outlets described in prose are the hardest inputs for a
+small local model. Every such case is either escalated or caught at review; none reaches the log unseen.
