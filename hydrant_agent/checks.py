@@ -1,0 +1,117 @@
+"""Escalation and review rules. Each finding cites a clause from the registry.
+
+Two levels that stop or mark the work (criterion 6):
+  escalate  -> "needs a person": no result is computed and nothing can be approved.
+  flag      -> the result is computed but marked for engineer review.
+Plus `info` findings that explain what was applied.
+
+All numbers in messages are formatted here from values computed in calcs.py.
+"""
+
+from __future__ import annotations
+
+from . import calcs, registry
+from .schema import FieldTest
+
+# Plausible ranges for readings stated in psi. Outside these, the units are probably not psi.
+MAX_PLAUSIBLE_STATIC_PSI = 200
+MAX_PLAUSIBLE_PITOT_PSI = 150
+
+
+def _f(code: str, level: str, clause_id: str, message: str) -> dict:
+    return {"code": code, "level": level, "clause_id": clause_id,
+            "citation": registry.cite(clause_id), "message": message}
+
+
+def pre_calc_checks(ft: FieldTest, gis_result: dict) -> list[dict]:
+    """Checks that must pass before any number is computed."""
+    out = []
+    status = gis_result.get("status")
+    if not ft.residual_hydrant_id:
+        out.append(_f("ESC_MISSING_FIELD", "escalate", "UTIL-REQUIRED-FIELDS",
+                      "The residual (test) hydrant is not identified in the submission."))
+    elif status == "not_found":
+        out.append(_f("ESC_UNKNOWN_HYDRANT", "escalate", "M17-TEST-RECORD",
+                      f"Hydrant '{ft.residual_hydrant_id}' is not in the GIS hydrant layer. "
+                      "Confirm the ID with the tester or GIS before logging."))
+    elif status == "ambiguous":
+        out.append(_f("ESC_AMBIGUOUS_HYDRANT", "escalate", "M17-TEST-RECORD",
+                      f"'{ft.residual_hydrant_id}' matches {len(gis_result['candidates'])} hydrants in GIS "
+                      f"({', '.join(gis_result['candidates'])}). Confirm which hydrant was tested."))
+
+    missing = []
+    if ft.static_psi is None:
+        missing.append("static pressure")
+    if ft.residual_psi is None:
+        missing.append("residual pressure")
+    good_outlets = [o for o in ft.outlets if o.diameter_in and o.pitot_psi]
+    if not good_outlets:
+        missing.append("outlet diameter and pitot pressure for at least one outlet")
+    if not ft.test_date:
+        missing.append("test date")
+    if missing:
+        out.append(_f("ESC_MISSING_FIELD", "escalate", "UTIL-REQUIRED-FIELDS",
+                      "Missing required field(s): " + "; ".join(missing) + "."))
+
+    units = (ft.pressure_units or "").strip().lower()
+    implausible = ((ft.static_psi or 0) > MAX_PLAUSIBLE_STATIC_PSI or
+                   any((o.pitot_psi or 0) > MAX_PLAUSIBLE_PITOT_PSI for o in ft.outlets))
+    if (units and units not in ("psi", "psig", "unknown", "none")) or implausible:
+        out.append(_f("ESC_UNITS", "escalate", "M17-TEST-RECORD",
+                      f"Pressure readings (static {ft.static_psi}, pitot "
+                      f"{', '.join(str(o.pitot_psi) for o in ft.outlets)}) are not plausible as psi"
+                      f"{' (stated units: ' + ft.pressure_units + ')' if units and units != 'psi' else ''}. "
+                      "Confirm the units with the tester."))
+
+    if ft.static_psi is not None and ft.residual_psi is not None and ft.residual_psi >= ft.static_psi:
+        out.append(_f("ESC_RESIDUAL_GE_STATIC", "escalate", "NFPA291-PROJECTION",
+                      f"Residual pressure ({ft.residual_psi:g} psi) is not below static ({ft.static_psi:g} psi). "
+                      "The projection is undefined; this is likely a recording error."))
+    return out
+
+
+def post_calc_checks(ft: FieldTest, result: calcs.TestResult, hydrant: dict, prior: dict | None) -> list[dict]:
+    """Review flags and information, computed after the deterministic calculation."""
+    out = []
+    min_drop = float(registry.value("NFPA291-MIN-DROP"))
+    large_main = float(registry.value("UTIL-LARGE-MAIN"))
+    static_tol = float(registry.value("UTIL-STATIC-CHANGE"))
+
+    low_drop = result.pressure_drop_psi < min_drop
+    if low_drop:
+        out.append(_f("FLAG_LOW_DROP", "flag", "NFPA291-MIN-DROP",
+                      f"Pressure drop was {result.pressure_drop_psi:g} psi, below the {min_drop:g} psi minimum for a "
+                      "reliable projection. The result is usable with caution; small gauge errors change it a lot."))
+    main = hydrant.get("main_diameter_in") if hydrant else None
+    if low_drop and main and main >= large_main:
+        out.append(_f("FLAG_LARGE_MAIN", "flag", "UTIL-LARGE-MAIN",
+                      f"GIS shows a {main:g}-in main at this hydrant. Future tests should flow more outlets or "
+                      "hydrants to produce a larger pressure drop."))
+
+    if prior:
+        ch = calcs.change_from_prior({"static_psi": ft.static_psi, "flow_at_rating_gpm": result.flow_at_rating_gpm},
+                                     {"static_psi": prior["static_psi"], "flow_at_rating_gpm": prior["flow_at_rating_gpm"],
+                                      "test_date": prior["test_date"]})
+        if abs(ch["static_change_psi"]) > static_tol:
+            out.append(_f("FLAG_STATIC_CHANGE", "flag", "UTIL-STATIC-CHANGE",
+                          f"Static pressure is {ch['static_change_psi']:+g} psi from the last approved test "
+                          f"({prior['test_date']}, {prior['static_psi']:g} psi). Check for an operational change, a "
+                          "new improvement, or a reading error."))
+        pct = ch["flow_at_rating_change_pct"]
+        out.append(_f("INFO_HISTORY", "info", "M32-FIELD-TEST-USE",
+                      f"Compared with the last approved test on {prior['test_date']}: flow at "
+                      f"{result.rating_psi:g} psi changed by {ch['flow_at_rating_change_gpm']:+,.0f} gpm"
+                      f"{f' ({pct:+.0f}%)' if pct is not None else ''}."))
+    else:
+        out.append(_f("INFO_HISTORY", "info", "M32-FIELD-TEST-USE",
+                      "No earlier approved test is on file for this hydrant."))
+
+    if any(o.coefficient is None for o in ft.outlets):
+        out.append(_f("INFO_DEFAULT_COEF", "info", "M17-OUTLET-COEFFICIENT",
+                      f"Outlet coefficient was not stated for every outlet; {calcs.DEFAULT_OUTLET_COEFFICIENT} "
+                      "(smooth, rounded) was used."))
+    out.append(_f("INFO_RATING", "info", "NFPA291-RATING-PRESSURE",
+                  f"Available flow is reported at {result.rating_psi:g} psi residual: "
+                  f"{result.flow_at_rating_gpm:,.0f} gpm (test flow {result.total_flow_gpm:,.0f} gpm at "
+                  f"{ft.residual_psi:g} psi)."))
+    return out

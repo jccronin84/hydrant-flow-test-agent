@@ -1,0 +1,120 @@
+"""Field extraction: the model reads the submission; code validates what it returns.
+
+The model never computes anything here. It copies values from the text into a
+fixed JSON shape. Every numeric value is then checked against the source text
+(grounding check) so a value the model invented cannot reach the log.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+from pydantic import ValidationError
+
+from . import llm
+from .schema import FieldTest, Outlet
+
+SYSTEM = """You extract hydrant flow test data from field reports for a water utility.
+Copy values exactly as written. Do not calculate, convert units, or guess.
+If a value is not in the text, use null. Return only JSON with this shape:
+{
+ "residual_hydrant_id": string|null,   // the TEST hydrant where static and residual pressure were read
+ "flow_hydrant_ids": [string],          // hydrant(s) that were opened and flowed
+ "test_date": "YYYY-MM-DD"|null,
+ "test_time": "HH:MM"|null,
+ "tester_org": string|null,             // company or department that did the test
+ "static_psi": number|null,
+ "residual_psi": number|null,
+ "pressure_units": "psi"|string|null,   // "psi" if stated or the report says all psi; otherwise what is written; null if no units appear
+ "outlets": [{"diameter_in": number|null, "pitot_psi": number|null, "coefficient": number|null}],
+ "notes": string|null                   // problems the tester mentions, e.g. a missed reading
+}
+Outlet coefficient: use 0.9 only if the text says rounded/smooth, 0.8 for square/sharp, 0.7 for square/projecting, or the number given; else null.
+A 4-1/2 inch outlet is 4.5. A 2-1/2 inch outlet is 2.5."""
+
+
+def extract_with_llm(text: str, model: str | None = None) -> tuple[FieldTest, dict]:
+    """Returns (validated FieldTest, meta). Retries once with the validation error."""
+    messages = [{"role": "system", "content": SYSTEM},
+                {"role": "user", "content": f"Field report:\n-----\n{text}\n-----\nJSON:"}]
+    meta = {"model": model or llm.MODEL, "attempts": 0, "seconds": 0.0, "raw": None}
+    last_err = None
+    for _ in range(2):
+        msg, secs = llm.chat(messages, model=model, json_mode=True)
+        meta["attempts"] += 1
+        meta["seconds"] += secs
+        meta["raw"] = msg.content
+        try:
+            data = json.loads(msg.content)
+            return FieldTest.model_validate(data), meta
+        except (json.JSONDecodeError, ValidationError) as e:
+            last_err = str(e)[:500]
+            messages += [{"role": "assistant", "content": msg.content or ""},
+                         {"role": "user", "content": f"That JSON was invalid: {last_err}. Return corrected JSON only."}]
+    raise ValueError(f"Extraction failed validation twice: {last_err}")
+
+
+# ---------------------------------------------------------------- baseline (no model)
+_NUM = r"(\d+(?:\.\d+)?)"
+
+
+def extract_with_rules(text: str) -> FieldTest:
+    """Regex baseline used for comparison in the evaluation, and as a fallback when no model is running.
+
+    Handles the structured emails and PDF forms; it is expected to miss free-form wording.
+    """
+    t = text
+    g = lambda pat: (m.group(1) if (m := re.search(pat, t, re.I)) else None)
+    resid = g(r"(?:residual|test)\s*(?:\(test\)\s*)?hydrant(?:\s*ID)?\s*[:=]?\s*([A-Z]+-?\d+)") or \
+        g(r"residual gauge was on\s+([A-Z]+-\d+)")
+    flow = re.findall(r"flow hydrant(?:\s*ID\(s\))?\s*[:=]?\s*([A-Z]+-\d+(?:\s*,\s*[A-Z]+-\d+)*)", t, re.I)
+    flow_ids = [s.strip() for s in flow[0].split(",")] if flow else []
+    outlets = []
+    for m in re.finditer(rf"Outlet\s*\d+:\s*{_NUM}\s*in\.?.*?pitot\s*{_NUM}\s*psi(?:.*?coefficient\s*{_NUM})?", t, re.I):
+        outlets.append(Outlet(diameter_in=float(m.group(1)), pitot_psi=float(m.group(2)),
+                              coefficient=float(m.group(3)) if m.group(3) else None))
+    if not outlets:
+        for m in re.finditer(rf"^\s*\d+\s+{_NUM}\s+{_NUM}\s+{_NUM}\s*$", t, re.M):
+            outlets.append(Outlet(diameter_in=float(m.group(1)), pitot_psi=float(m.group(2)),
+                                  coefficient=float(m.group(3))))
+    num = lambda pat: float(v) if (v := g(pat)) else None
+    return FieldTest(
+        residual_hydrant_id=resid,
+        flow_hydrant_ids=flow_ids,
+        test_date=g(r"(\d{4}-\d{2}-\d{2})"),
+        test_time=g(r"\d{4}-\d{2}-\d{2}\s+(\d{2}:\d{2})") or g(r"Time:\s*(\d{2}:\d{2})"),
+        tester_org=g(r"Tested by:\s*(.+)"),
+        static_psi=num(rf"static(?: pressure)?\s*(?:\(psi\))?\s*[:=]?\s*{_NUM}"),
+        residual_psi=num(rf"residual(?: pressure)?\s*(?:\(psi\))?\s*[:=]?\s*{_NUM}"),
+        pressure_units="psi" if re.search(r"\bpsi\b", t, re.I) else None,
+        outlets=outlets,
+    )
+
+
+# ---------------------------------------------------------------- grounding check
+def _numbers_in(text: str) -> set[float]:
+    vals = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", text)}
+    # common fractional sizes written as 4-1/2 or 2-1/2
+    for whole, num, den in re.findall(r"(\d+)-(\d)/(\d)", text):
+        vals.add(int(whole) + int(num) / int(den))
+    return vals
+
+
+def ungrounded_values(ft: FieldTest, text: str) -> list[str]:
+    """Extracted values that do not appear in the source text. Any hit means the model may have invented it."""
+    nums = _numbers_in(text)
+    up = text.upper()
+    bad = []
+    for name in ("static_psi", "residual_psi"):
+        v = getattr(ft, name)
+        if v is not None and v not in nums:
+            bad.append(f"{name}={v:g}")
+    for i, o in enumerate(ft.outlets, 1):
+        for name in ("diameter_in", "pitot_psi"):
+            v = getattr(o, name)
+            if v is not None and v not in nums:
+                bad.append(f"outlet {i} {name}={v:g}")
+    if ft.residual_hydrant_id and ft.residual_hydrant_id.upper() not in up:
+        bad.append(f"residual_hydrant_id={ft.residual_hydrant_id}")
+    return bad

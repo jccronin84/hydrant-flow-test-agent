@@ -1,0 +1,368 @@
+{
+ "summary": {
+  "label": "no-model_planned_rules",
+  "model": null,
+  "mode": "planned",
+  "extractor": "rules",
+  "tests": 15,
+  "field_accuracy_pct": 84.9,
+  "escalation_recall_pct": 80.0,
+  "flag_recall_pct": 100.0,
+  "false_alarms": 5,
+  "mean_seconds_per_test": 0.0,
+  "guard_fallbacks": 0
+ },
+ "cases": [
+  {
+   "case": "email_01",
+   "fields_ok": "10/11",
+   "misses": [
+    "residual_hydrant_id: expected 'HYD-1003', got None"
+   ],
+   "expected": [],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [
+    "ESC_MISSING_FIELD"
+   ],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_02",
+   "fields_ok": "5/8",
+   "misses": [
+    "flow_hydrant_ids: expected ['HYD-1009'], got []",
+    "outlet 1 diameter_in: expected 4.5, got None",
+    "outlet 1 pitot_psi: expected 18, got None"
+   ],
+   "expected": [],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [
+    "ESC_MISSING_FIELD"
+   ],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_03",
+   "fields_ok": "2/8",
+   "misses": [
+    "residual_hydrant_id: expected 'HYD-1015', got None",
+    "flow_hydrant_ids: expected ['HYD-1016'], got []",
+    "static_psi: expected 66, got None",
+    "residual_psi: expected 50, got None",
+    "outlet 1 diameter_in: expected 2.5, got None",
+    "outlet 1 pitot_psi: expected 12, got None"
+   ],
+   "expected": [],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [
+    "ESC_MISSING_FIELD"
+   ],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_04",
+   "fields_ok": "4/8",
+   "misses": [
+    "residual_hydrant_id: expected 'HYD-1020', got None",
+    "flow_hydrant_ids: expected ['HYD-1021'], got []",
+    "outlet 1 diameter_in: expected 2.5, got None",
+    "outlet 1 pitot_psi: expected 15, got None"
+   ],
+   "expected": [
+    "ESC_MISSING_FIELD"
+   ],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_05",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "ESC_RESIDUAL_GE_STATIC"
+   ],
+   "raised": [
+    "ESC_RESIDUAL_GE_STATIC"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_06",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "ESC_UNKNOWN_HYDRANT"
+   ],
+   "raised": [
+    "ESC_UNKNOWN_HYDRANT"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_07",
+   "fields_ok": "6/8",
+   "misses": [
+    "residual_hydrant_id: expected 'H-27', got None",
+    "flow_hydrant_ids: expected ['H-28'], got []"
+   ],
+   "expected": [
+    "ESC_AMBIGUOUS_HYDRANT"
+   ],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [
+    "ESC_MISSING_FIELD"
+   ],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_08",
+   "fields_ok": "5/8",
+   "misses": [
+    "flow_hydrant_ids: expected ['HYD-1029'], got []",
+    "outlet 1 diameter_in: expected 2.5, got None",
+    "outlet 1 pitot_psi: expected 95, got None"
+   ],
+   "expected": [
+    "ESC_UNITS"
+   ],
+   "raised": [
+    "ESC_MISSING_FIELD",
+    "ESC_UNITS"
+   ],
+   "false_alarms": [
+    "ESC_MISSING_FIELD"
+   ],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "pdf_01",
+   "fields_ok": "11/11",
+   "misses": [],
+   "expected": [],
+   "raised": [],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "pdf_02",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "FLAG_LOW_DROP"
+   ],
+   "raised": [
+    "FLAG_LOW_DROP"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "pdf_03",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "FLAG_LARGE_MAIN",
+    "FLAG_LOW_DROP"
+   ],
+   "raised": [
+    "FLAG_LARGE_MAIN",
+    "FLAG_LOW_DROP"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "pdf_04",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "FLAG_STATIC_CHANGE"
+   ],
+   "raised": [
+    "FLAG_STATIC_CHANGE"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "csv_01_a",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [],
+   "raised": [],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "csv_01_b",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [],
+   "raised": [],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "csv_01_c",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "FLAG_LARGE_MAIN",
+    "FLAG_LOW_DROP"
+   ],
+   "raised": [
+    "FLAG_LARGE_MAIN",
+    "FLAG_LOW_DROP"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  }
+ ]
+}
