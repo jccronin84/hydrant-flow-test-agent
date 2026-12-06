@@ -1,0 +1,18 @@
+From: Priya Nair, P.E. <pnair@summiteng.example>
+To: distribution.engineering@pinecrestwater.example
+Date: 2026-05-19 08:50
+Subject: Fire flow test for Mesa Rd subdivision
+
+Hello,
+
+Attached below are our flow test results for the Mesa Rd subdivision submittal.
+
+Test hydrant: HYD-1999 (new hydrant near lot 14)
+Flow hydrant: HYD-1998
+Tested 2026-05-19 at 08:50
+Static = 80 psi, Residual = 62 psi
+  Outlet 1: 2.5 in. nozzle, pitot 16 psi, coefficient 0.9 (smooth/rounded)
+
+Regards,
+Priya Nair, P.E.
+Summit Engineering Group

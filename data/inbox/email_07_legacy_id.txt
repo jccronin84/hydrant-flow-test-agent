@@ -1,0 +1,13 @@
+From: Lt. Dana Ruiz <druiz@pinecrestfire.example>
+To: distribution.engineering@pinecrestwater.example
+Date: 2026-05-20 09:15
+Subject: Flow test - old hydrant tag H-27
+
+Hi,
+
+We tested at the hydrant tagged H-27 (old tag, couldn't find a new ID plate) and flowed H-28.
+2026-05-20 09:15
+Static 75 psi / residual 58 psi
+  Outlet 1: 2.5 in. nozzle, pitot 14 psi, coefficient 0.9 (smooth/rounded)
+
+Dana

@@ -1,0 +1,244 @@
+cases:
+- case: email_01
+  file: email_01_fire_dept.txt
+  expected:
+    residual_hydrant_id: HYD-1003
+    flow_hydrant_ids:
+    - HYD-1004
+    test_date: '2026-04-14'
+    static_psi: 78
+    residual_psi: 61
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 14
+      coefficient: 0.9
+    - diameter_in: 2.5
+      pitot_psi: 12
+      coefficient: 0.9
+  expected_escalations: []
+  expected_flags: []
+- case: email_02
+  file: email_02_contractor.txt
+  expected:
+    residual_hydrant_id: HYD-1008
+    flow_hydrant_ids:
+    - HYD-1009
+    test_date: '2026-05-02'
+    static_psi: 92
+    residual_psi: 70
+    outlets:
+    - diameter_in: 4.5
+      pitot_psi: 18
+      coefficient: 0.9
+  expected_escalations: []
+  expected_flags: []
+- case: email_03
+  file: email_03_crew_informal.txt
+  expected:
+    residual_hydrant_id: HYD-1015
+    flow_hydrant_ids:
+    - HYD-1016
+    test_date: '2026-04-22'
+    static_psi: 66
+    residual_psi: 50
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 12
+      coefficient: 0.9
+  expected_escalations: []
+  expected_flags: []
+- case: email_04
+  file: email_04_missing_residual.txt
+  expected:
+    residual_hydrant_id: HYD-1020
+    flow_hydrant_ids:
+    - HYD-1021
+    test_date: '2026-05-11'
+    static_psi: 71
+    residual_psi: null
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 15
+      coefficient: 0.9
+  expected_escalations:
+  - ESC_MISSING_FIELD
+  expected_flags: []
+- case: email_05
+  file: email_05_residual_typo.txt
+  expected:
+    residual_hydrant_id: HYD-1022
+    flow_hydrant_ids:
+    - HYD-1023
+    test_date: '2026-05-12'
+    static_psi: 64
+    residual_psi: 68
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 13
+      coefficient: 0.9
+  expected_escalations:
+  - ESC_RESIDUAL_GE_STATIC
+  expected_flags: []
+- case: email_06
+  file: email_06_unknown_hydrant.txt
+  expected:
+    residual_hydrant_id: HYD-1999
+    flow_hydrant_ids:
+    - HYD-1998
+    test_date: '2026-05-19'
+    static_psi: 80
+    residual_psi: 62
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 16
+      coefficient: 0.9
+  expected_escalations:
+  - ESC_UNKNOWN_HYDRANT
+  expected_flags: []
+- case: email_07
+  file: email_07_legacy_id.txt
+  expected:
+    residual_hydrant_id: H-27
+    flow_hydrant_ids:
+    - H-28
+    test_date: '2026-05-20'
+    static_psi: 75
+    residual_psi: 58
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 14
+      coefficient: 0.9
+  expected_escalations:
+  - ESC_AMBIGUOUS_HYDRANT
+  expected_flags: []
+- case: email_08
+  file: email_08_units_unclear.txt
+  expected:
+    residual_hydrant_id: HYD-1030
+    flow_hydrant_ids:
+    - HYD-1029
+    test_date: '2026-06-03'
+    static_psi: 520
+    residual_psi: 410
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 95
+      coefficient: 0.9
+  expected_escalations:
+  - ESC_UNITS
+  expected_flags: []
+- case: pdf_01
+  file: pdf_01_contractor_form.pdf
+  expected:
+    residual_hydrant_id: HYD-1005
+    flow_hydrant_ids:
+    - HYD-1006
+    - HYD-1007
+    test_date: '2026-06-09'
+    static_psi: 84
+    residual_psi: 59
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 15
+      coefficient: 0.9
+    - diameter_in: 2.5
+      pitot_psi: 14
+      coefficient: 0.8
+  expected_escalations: []
+  expected_flags: []
+- case: pdf_02
+  file: pdf_02_small_drop.pdf
+  expected:
+    residual_hydrant_id: HYD-1010
+    flow_hydrant_ids:
+    - HYD-1011
+    test_date: '2026-06-10'
+    static_psi: 88
+    residual_psi: 82
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 22
+      coefficient: 0.9
+  expected_escalations: []
+  expected_flags:
+  - FLAG_LOW_DROP
+- case: pdf_03
+  file: pdf_03_large_main.pdf
+  expected:
+    residual_hydrant_id: HYD-1012
+    flow_hydrant_ids:
+    - HYD-1013
+    test_date: '2026-06-16'
+    static_psi: 96
+    residual_psi: 92
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 30
+      coefficient: 0.9
+  expected_escalations: []
+  expected_flags:
+  - FLAG_LOW_DROP
+  - FLAG_LARGE_MAIN
+- case: pdf_04
+  file: pdf_04_static_change.pdf
+  expected:
+    residual_hydrant_id: HYD-1001
+    flow_hydrant_ids:
+    - HYD-1002
+    test_date: '2026-06-23'
+    static_psi: 68
+    residual_psi: 52
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 13
+      coefficient: 0.9
+  expected_escalations: []
+  expected_flags:
+  - FLAG_STATIC_CHANGE
+- case: csv_01_a
+  file: csv_01_spring_flushing.csv
+  expected:
+    residual_hydrant_id: HYD-1024
+    flow_hydrant_ids:
+    - HYD-1025
+    test_date: '2026-04-07'
+    static_psi: 74
+    residual_psi: 57
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 14
+      coefficient: 0.9
+  expected_escalations: []
+  expected_flags: []
+- case: csv_01_b
+  file: csv_01_spring_flushing.csv
+  expected:
+    residual_hydrant_id: HYD-1033
+    flow_hydrant_ids:
+    - HYD-1034
+    test_date: '2026-04-07'
+    static_psi: 81
+    residual_psi: 63
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 15
+      coefficient: 0.9
+  expected_escalations: []
+  expected_flags: []
+- case: csv_01_c
+  file: csv_01_spring_flushing.csv
+  expected:
+    residual_hydrant_id: HYD-1036
+    flow_hydrant_ids:
+    - HYD-1037
+    test_date: '2026-04-07'
+    static_psi: 90
+    residual_psi: 82
+    outlets:
+    - diameter_in: 2.5
+      pitot_psi: 20
+      coefficient: 0.9
+  expected_escalations: []
+  expected_flags:
+  - FLAG_LOW_DROP
+  - FLAG_LARGE_MAIN

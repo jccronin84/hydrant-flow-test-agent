@@ -1,0 +1,6 @@
+From: Crew B <crewb@pinecrestwater.example>
+To: distribution.engineering@pinecrestwater.example
+Date: 2026-04-22 07:45
+Subject: flow test 1015
+
+jon - did the flow test on HYD-1015 this am (2026-04-22, about 07:45). static was 66, dropped to 50 once we opened up HYD-1016. one 2.5 port, pitot hit 12. standard rounded outlet. all psi. thx

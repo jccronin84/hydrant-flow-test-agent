@@ -1,0 +1,767 @@
+{
+ "type": "FeatureCollection",
+ "name": "pinecrest_hydrants",
+ "crs_note": "WGS84 lat/lon, synthetic",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.0337,
+     40.551002
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1001",
+    "legacy_id": "H-1",
+    "address": "762 Juniper Way",
+    "main_diameter_in": 12,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.087308,
+     40.546084
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1002",
+    "legacy_id": "H-2",
+    "address": "1659 Elm Ct",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.082537,
+     40.536129
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1003",
+    "legacy_id": "H-3",
+    "address": "4511 Juniper Way",
+    "main_diameter_in": 12,
+    "pressure_zone": "Zone 1 (Low)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.050774,
+     40.545672
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1004",
+    "legacy_id": "H-4",
+    "address": "2624 Mesa Rd",
+    "main_diameter_in": 12,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.033043,
+     40.526813
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1005",
+    "legacy_id": "H-5",
+    "address": "4636 Birch St",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.044239,
+     40.537799
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1006",
+    "legacy_id": "H-6",
+    "address": "3166 Ridge Pkwy",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.070215,
+     40.558023
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1007",
+    "legacy_id": "H-7",
+    "address": "4146 Willow Ave",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.08805,
+     40.576591
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1008",
+    "legacy_id": "H-8",
+    "address": "802 Birch St",
+    "main_diameter_in": 6,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.092171,
+     40.543072
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1009",
+    "legacy_id": "H-9",
+    "address": "517 Ridge Pkwy",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.078,
+     40.556868
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1010",
+    "legacy_id": "H-10",
+    "address": "3892 Juniper Way",
+    "main_diameter_in": 12,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.038122,
+     40.535077
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1011",
+    "legacy_id": "H-11",
+    "address": "3177 Ridge Pkwy",
+    "main_diameter_in": 12,
+    "pressure_zone": "Zone 1 (Low)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.046007,
+     40.547028
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1012",
+    "legacy_id": "H-12",
+    "address": "3959 Ridge Pkwy",
+    "main_diameter_in": 16,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.103837,
+     40.524648
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1013",
+    "legacy_id": "H-13",
+    "address": "3359 Ridge Pkwy",
+    "main_diameter_in": 12,
+    "pressure_zone": "Zone 1 (Low)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.059336,
+     40.538924
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1014",
+    "legacy_id": "H-14",
+    "address": "3245 Spruce St",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.099576,
+     40.535251
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1015",
+    "legacy_id": "H-15",
+    "address": "3163 Spruce St",
+    "main_diameter_in": 6,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.044728,
+     40.543218
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1016",
+    "legacy_id": "H-16",
+    "address": "2732 Elm Ct",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 1 (Low)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.094902,
+     40.520171
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1017",
+    "legacy_id": "H-17",
+    "address": "3387 Elm Ct",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 1 (Low)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.047441,
+     40.572542
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1018",
+    "legacy_id": "H-18",
+    "address": "4482 Aspen Dr",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.052885,
+     40.547645
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1019",
+    "legacy_id": "H-19",
+    "address": "754 Aspen Dr",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.036777,
+     40.547167
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1020",
+    "legacy_id": "H-20",
+    "address": "2813 Juniper Way",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.057251,
+     40.559409
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1021",
+    "legacy_id": "H-21",
+    "address": "674 Mesa Rd",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.10653,
+     40.566332
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1022",
+    "legacy_id": "H-22",
+    "address": "1152 Ridge Pkwy",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.068223,
+     40.530256
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1023",
+    "legacy_id": "H-23",
+    "address": "1113 Willow Ave",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 1 (Low)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.08375,
+     40.579544
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1024",
+    "legacy_id": "H-24",
+    "address": "749 Elm Ct",
+    "main_diameter_in": 12,
+    "pressure_zone": "Zone 1 (Low)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.092534,
+     40.573946
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1025",
+    "legacy_id": "H-25",
+    "address": "2590 Elm Ct",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.102661,
+     40.569487
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1026",
+    "legacy_id": "H-26",
+    "address": "3475 Ridge Pkwy",
+    "main_diameter_in": 6,
+    "pressure_zone": "Zone 1 (Low)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.093164,
+     40.551173
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1027",
+    "legacy_id": "H-27",
+    "address": "1863 Aspen Dr",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.033373,
+     40.53383
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1028",
+    "legacy_id": "H-28",
+    "address": "3154 Spruce St",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.088584,
+     40.576752
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1029",
+    "legacy_id": "H-29",
+    "address": "2949 Lodgepole Ln",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 1 (Low)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.037048,
+     40.543671
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1030",
+    "legacy_id": "H-30",
+    "address": "188 Aspen Dr",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.075979,
+     40.533746
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1031",
+    "legacy_id": "H-31",
+    "address": "4174 Cedar Ave",
+    "main_diameter_in": 16,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.102797,
+     40.546499
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1032",
+    "legacy_id": "H-32",
+    "address": "266 Birch St",
+    "main_diameter_in": 12,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.059698,
+     40.576866
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1033",
+    "legacy_id": "H-33",
+    "address": "836 Birch St",
+    "main_diameter_in": 6,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.071461,
+     40.528515
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1034",
+    "legacy_id": "H-34",
+    "address": "1449 Lodgepole Ln",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.080099,
+     40.539304
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1035",
+    "legacy_id": "H-35",
+    "address": "4666 Ridge Pkwy",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.079497,
+     40.578217
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1036",
+    "legacy_id": "H-36",
+    "address": "2608 Elm Ct",
+    "main_diameter_in": 24,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.032006,
+     40.522442
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1037",
+    "legacy_id": "H-37",
+    "address": "2662 Mesa Rd",
+    "main_diameter_in": 12,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.102793,
+     40.545654
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1038",
+    "legacy_id": "H-38",
+    "address": "3705 Ridge Pkwy",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 3 (High)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.060402,
+     40.563037
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1039",
+    "legacy_id": "H-27",
+    "address": "3722 Ridge Pkwy",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 2 (Mid)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.096015,
+     40.548769
+    ]
+   },
+   "properties": {
+    "hydrant_id": "HYD-1040",
+    "legacy_id": "H-40",
+    "address": "2934 Aspen Dr",
+    "main_diameter_in": 8,
+    "pressure_zone": "Zone 1 (Low)",
+    "status": "In service",
+    "owner": "Pinecrest Water Utility"
+   }
+  }
+ ]
+}

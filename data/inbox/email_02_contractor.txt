@@ -1,0 +1,17 @@
+From: Mark Ellison <mark@frontrangefp.example>
+To: distribution.engineering@pinecrestwater.example
+Date: 2026-05-02 13:05
+Subject: Hydrant flow test - 2210 Ridge Pkwy development
+
+Good afternoon,
+
+Per the developer's request we completed a flow test for the Ridge Pkwy project.
+Residual gauge was on HYD-1008; we flowed the 4-1/2" pumper nozzle on HYD-1009.
+
+Static: 92 PSI
+Residual: 70 PSI
+Pitot reading: 18 PSI on a 4.5" outlet (rounded, C = 0.9)
+Test date 2026-05-02 at 13:05.
+
+Mark Ellison, NICET III
+Front Range Fire Protection LLC

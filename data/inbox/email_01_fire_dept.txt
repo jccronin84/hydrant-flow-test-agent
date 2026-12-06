@@ -1,0 +1,22 @@
+From: Lt. Dana Ruiz <druiz@pinecrestfire.example>
+To: distribution.engineering@pinecrestwater.example
+Date: 2026-04-14 09:20
+Subject: Flow test results - HYD-1003
+
+Hi engineering team,
+
+Here are the results from this morning's flow test.
+
+Test (residual) hydrant: HYD-1003
+Flow hydrant: HYD-1004
+Date/time: 2026-04-14 09:20
+Static pressure: 78 psi
+Residual pressure: 61 psi
+Flowing outlets:
+  Outlet 1: 2.5 in. nozzle, pitot 14 psi, coefficient 0.9 (smooth/rounded)
+  Outlet 2: 2.5 in. nozzle, pitot 12 psi, coefficient 0.9 (smooth/rounded)
+
+Weather clear, no issues. Let me know if you need anything else.
+
+Dana Ruiz
+Pinecrest Fire Rescue, Fire Prevention

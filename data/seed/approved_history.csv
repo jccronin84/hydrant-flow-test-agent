@@ -1,0 +1,7 @@
+residual_hydrant,flow_hydrants,test_date,tester_org,static_psi,residual_psi,outlets_json
+HYD-1001,HYD-1002,2025-04-15,"Pinecrest Water Utility, Flushing Crew A",84,66,"[[2.5, 14, 0.9]]"
+HYD-1001,HYD-1002,2024-04-18,"Pinecrest Water Utility, Flushing Crew A",83,65,"[[2.5, 14, 0.9]]"
+HYD-1003,HYD-1004,2025-04-16,"Pinecrest Water Utility, Flushing Crew A",80,62,"[[2.5, 14, 0.9], [2.5, 12, 0.9]]"
+HYD-1024,HYD-1025,2025-04-09,"Pinecrest Water Utility, Flushing Crew A",75,58,"[[2.5, 14, 0.9]]"
+HYD-1024,HYD-1025,2024-04-11,"Pinecrest Water Utility, Flushing Crew A",76,60,"[[2.5, 13, 0.9]]"
+HYD-1033,HYD-1034,2025-04-09,"Pinecrest Water Utility, Flushing Crew A",79,61,"[[2.5, 15, 0.9]]"

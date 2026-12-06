@@ -1,0 +1,12 @@
+From: Lt. Dana Ruiz <druiz@pinecrestfire.example>
+To: distribution.engineering@pinecrestwater.example
+Date: 2026-05-11 10:30
+Subject: Flow test HYD-1020
+
+Hi team,
+
+Test on HYD-1020 (flowed HYD-1021) on 2026-05-11 at 10:30.
+Static pressure 71 psi. Flowed one 2.5 in. outlet, pitot 15 psi, rounded outlet.
+Our residual gauge cap was leaking so I didn't get a good residual reading - will try to redo next week.
+
+Dana

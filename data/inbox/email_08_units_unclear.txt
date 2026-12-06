@@ -1,0 +1,12 @@
+From: Priya Nair, P.E. <pnair@summiteng.example>
+To: distribution.engineering@pinecrestwater.example
+Date: 2026-06-03 14:00
+Subject: Flow test HYD-1030
+
+Hello,
+
+Test hydrant HYD-1030, flowed HYD-1029, 2026-06-03 14:00.
+Static 520, residual 410, pitot 95 on a 2.5 in. rounded outlet.
+(Readings from our new digital gauge.)
+
+Priya

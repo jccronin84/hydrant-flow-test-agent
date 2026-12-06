@@ -1,0 +1,13 @@
+From: Mark Ellison <mark@frontrangefp.example>
+To: distribution.engineering@pinecrestwater.example
+Date: 2026-05-12 11:10
+Subject: Flow test results HYD-1022
+
+Results:
+Residual hydrant HYD-1022, flow hydrant HYD-1023
+Date: 2026-05-12 11:10
+Static 64 psi
+Residual 68 psi
+  Outlet 1: 2.5 in. nozzle, pitot 13 psi, coefficient 0.9 (smooth/rounded)
+
+Mark
