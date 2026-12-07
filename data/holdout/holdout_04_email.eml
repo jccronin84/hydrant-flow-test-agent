@@ -1,0 +1,254 @@
+Received: from SJ2PR07MB9784.namprd07.prod.outlook.com (::1) by
+ BY5PR07MB6968.namprd07.prod.outlook.com with HTTPS; Mon, 7 Dec 2026 05:11:29
+ +0000
+ARC-Seal: i=2; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=pass;
+ b=ZSXqsK35P9lL/qsx9DY8EXrdRuXngANVCQkQcnFQYfuq8Q1a4oOevqpBHOnXP7lkw5hbJmNAfV9E9YiWTbvA4/LeyCSyhzSwa1VvdsusS1ec8OZ1oYo21lo+9gCgt1J3xEByViZLRgpDyLywBnV0cEve0ipy5ilUTHUQU/2yVEaLMnUTgJWdkM/P2o9xdq5xQ42yK/FCyfM5p9C8ZyjTL/6Nm8JH1TicbiaEkRoOxfuTebHsO8xwih26PUd+YmpZMpWYaWcLrwF68tyLlG+AX/5SiWrMsUBkyRtU7dWzXKsAnKSLju151p+VI0ww9/qaj+V2trVF5htN5+jfUZNfQg==
+ARC-Message-Signature: i=2; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
+ s=arcselector10001;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
+ bh=o1tf2B99mXjiV8CBszQdJ4q+4HhEGriE/2495tVnaTA=;
+ b=dc8pr9qPsHxJ8ArqA6nvm051NaJBrxfMyt6Wicd26W4jeJQF/C7jJnqn+Rm7OqVv6basVYRrED+TKVWrC5ZG3cRqsdMZxxVxE4Znh61wznKimRf5Qu3ZrefkeLvUEwf0XKNFFnRxLx3bWzh8/sb/TzKTR0lStIr9M4PJOFAL0hfGy4HBbWXLRp8/TAQB5L6vi4TzQAM55KPiS9nR+YgI9giCc44Jm0WG3o+WhI4tZwvj2GHrvL4QQHIVfSxdqwG50mfRpbErcZRd1QlbBU9ZUIwEj9SJjG+L9Vi0IiwCHAa34ng/QaB1y9vj5UdmQBjZ6vnvmcnMpbluSwrK1JbSzA==
+ARC-Authentication-Results: i=2; mx.microsoft.com 1; spf=pass (sender ip is
+ 2607:f8b0:4864:20::f32) smtp.rcpttodomain=colostate.edu
+ smtp.mailfrom=gmail.com; dmarc=pass (p=none sp=quarantine pct=100)
+ action=none header.from=gmail.com; dkim=pass (signature was verified)
+ header.d=gmail.com; arc=pass (0 oda=0 ltdi=1)
+Received: from MW4PR03CA0331.namprd03.prod.outlook.com (2603:10b6:303:dc::6)
+ by SJ2PR07MB9784.namprd07.prod.outlook.com (2603:10b6:a03:4fa::20) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.21.688.15; Mon, 7 Dec
+ 2026 05:11:26 +0000
+Received: from CO1PEPF00018866.namprd03.prod.outlook.com
+ (2603:10b6:303:dc:cafe::8c) by MW4PR03CA0331.outlook.office365.com
+ (2603:10b6:303:dc::6) with Microsoft SMTP Server (version=TLS1_3,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.21.688.15 via Frontend Transport; Mon, 7
+ Dec 2026 05:11:25 +0000
+Authentication-Results: mx.microsoft.com 1; spf=pass (sender IP is
+ 2607:f8b0:4864:20::f32) smtp.mailfrom=gmail.com; dkim=pass (signature was
+ verified) header.d=gmail.com;dmarc=pass action=none
+ header.from=gmail.com;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of gmail.com designates
+ 2607:f8b0:4864:20::f32 as permitted sender) receiver=protection.outlook.com;
+ client-ip=2607:f8b0:4864:20::f32; helo=mail-qv1-xf32.google.com; pr=C
+Received: from mail-qv1-xf32.google.com (2607:f8b0:4864:20::f32) by
+ CO1PEPF00018866.mail.protection.outlook.com (2603:10b6:30f:fff5::4a6) with
+ Microsoft SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id
+ 15.21.709.6 via Frontend Transport; Mon, 7 Dec 2026 05:11:25 +0000
+Received: by mail-qv1-xf32.google.com with SMTP id 6a1803df08f44-921d1820958so55557946d6.1
+        for <jonathan.cronin@colostate.edu>; Sun, 06 Dec 2026 21:11:25 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1796620285; cv=none;
+        d=google.com; s=arc-20260327;
+        b=Gojcmc1GtEq5TXK80y+xgX8LDp0ltH3ZBPGo0b+NdG8lhZiA5Fxvap27xhorlHULCO
+         sEgz2N+sKzt3e2EcHNmtO+W8Jq3goSIQQB5WMIjtHCA6AbA/8k5dYG7WJXfGqjlPWTON
+         DNFfP155h8HY8JYXH96Cd7DruKTXPY56Vl7SrBkVbP99ngZAR0runpZsWPbV+IWnA1fA
+         6HPYjfxNgzuKFYZ87A9bSEuudMyVcwchOQ2wwvhtm4f0RPI6ziQSsdqyCl2PQ9fskpRz
+         CODDn4wPgCcl28gUAsq67e4jbEBsAodw5ChxrQDaG/mumDp6tfCSp9/LUQWu7v4ElDHd
+         QoEw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=to:subject:message-id:date:from:mime-version:dkim-signature;
+        bh=o1tf2B99mXjiV8CBszQdJ4q+4HhEGriE/2495tVnaTA=;
+        fh=MtFSuKj21LoR6eMi/Mn/GRUofgfS4tgpF1dWIVhDkdQ=;
+        b=PqZi46jZmuNrxlttwswH0guI0VHi/4RtVb1Pbdz/0qyCVpln6bdL1ejABbSb4GXUti
+         cSRzoGRSParrJE/7lm/QldcGGJTVTeeGQTSWxceZhgdU4VhQrtQp+eVqufeL5TjL7BCE
+         U61wTmAMchMeN+7rzmXbFnyT5wRGGYGs/90pysz4vV33JiZZ7klyMC6B3OgPY7BP6d0P
+         P9TK4H0uyC0TqIMP9DWMDFLoW3sqFxe4JX6Z2/iKXS1JWPAqNedULd2WxGJStrNjejiF
+         /R/U53s+aKFP1Whq39mGrIzGlV6I2NuBvFWPSphNS0Ju2PhPnqFYfnV7BiLNsPZ0FDIP
+         Yf+w==;
+        darn=colostate.edu
+ARC-Authentication-Results: i=1; mx.google.com; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=gmail.com; s=20260707; t=1796620285; x=1797225085; darn=colostate.edu;
+        h=content-type:to:subject:message-id:date:from:mime-version:from:to
+         :cc:subject:date:message-id:reply-to:content-type;
+        bh=o1tf2B99mXjiV8CBszQdJ4q+4HhEGriE/2495tVnaTA=;
+        b=zuRjWpDib1RcfyoESzoZVplKJqw9NTBrUdkCurr/pbpzpSr2E1MmIm9Jmrof3+CH7F
+         43ZFVWtWR0FFtPdbt1Bs+PzWXRnpEG14xF3jt6v6GUgan2PGGF2N0srDZ7DP3mKRvr1U
+         SRJBEW7C7f5B67eoQOWq7n/boMCwUNqt0qqW0P6CM10PspMvN2GZWC+NQtCTZOZZRyTK
+         rzFcc33CyPPARozrXjkV3aVcBeA/xL6NQjAyBF9TtTwtXrWVGj+q2m95N/aMk0cBu0HF
+         7FJUHjVfYdwoabm3t86Xwpd6gllxdEW4ZN/x8zl8a94JFCCE2+Y7yqa5SiL6hdqOkjVq
+         zNUg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796620285; x=1797225085;
+        h=content-type:to:subject:message-id:date:from:mime-version:x-gm-gg
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=o1tf2B99mXjiV8CBszQdJ4q+4HhEGriE/2495tVnaTA=;
+        b=2T3aE/hk/LiJnCucgm4Wc3PgekG7aUTx7g/N0qZNKik7Obpi2AqgDkkJE3o8b7zb5N
+         Vh+jg68uLL4FJ4sJKJ34taRIzNv2wGWWA/t7tO9ktCsEXvS/WIkKA2Yen7bfwLKFFuky
+         jM/qfZfQwpHso84cp/ZKIb+DUJqhYP7XI4K5ygrABi6MLaNp3iW5t4a5Oru4V3kRntIK
+         neODApK90pPmUJfKO8w2AYOtEcM3e+nrW0xsgTknbOrOVme5ll/dyaviRDAIbCNAt0Mo
+         NHr+TkhucXYWeCJF3+lngb2osaa74WWhPWBOHlK8/Vys8yHz+kagb8qqnp3YW66EOnNn
+         yDpg==
+X-Gm-Message-State: APuU4Z+uwYhYX1jQBLEOU4aGvIIltDP4Rr6NGQ5rJ4OFsVxl2ZpXmuE6
+	lq3XhDOMpwljrFf4T5DgRyjGkJH/uHzw3XcChRSaLeRCZrSp8HhmEu1QiwNd2FA1snMYnuOqhBE
+	ew1jhlP9eeMMVkQYvYUosPVHxxjYvlD72sQ==
+X-Gm-Gg: AZFdTZfDd6JCRqk0SRr3WKm2Fx1M/RvUYMnVRT4IbDsCYMHSZkAlAQ1YrgTE66Pp2mB
+	lp/jtdwf6kTjcwj1s0N8gcUcm+h32JrDHvv7IIam08qAT1YOEqwZUPInILVyM5vNbNddTIpmeMn
+	SOtqgu5EO/VRB2Jdfg3zCz3LL6P03LrJ+q0FRDQuYvJAhEehRAgewRDdGVSr2gZ3QxTp3ap7TrC
+	hHGFTvaZzrEcqpMG+xIdly/+wKNUWAg+RkBYVrk0krwu+Uy5mvRpShqRf6Ca0gWoiP4/8PzkcJY
+	9qHsQE38OjTbTdErzehnt7kMIERk2wi9nwQhba4l2EhLZlODUjO2HhZKbigGJzyBfGY8hpyWMhK
+	Mr/HOIMzwWT3d7BYi+CA3FrZO44igcg798vOQssUcGRqNJOXNDAG+83palihrIvYLVfDFtXNFSM
+	injLsgOjnaPyOafpmg
+X-Received: by 2002:a05:622a:4c8f:b0:549:bbb2:d050 with SMTP id
+ d75a77b69052e-55e282a38d1mr182488451cf.18.1796620284889; Sun, 06 Dec 2026
+ 21:11:24 -0800 (PST)
+From: Jon Cronin <jccronin84@gmail.com>
+Date: Sun, 6 Dec 2026 22:11:13 -0700
+X-Gm-Features: Aa3M54o6R32FxNFP_nez-AIXvb1cqHXMZeF338A7WXoPPfxvil98qIFRwBA-tqg
+Message-ID: <CA+0XuXhMem_tY_FhK9AmzgW3msNqBHAbLD6tE25k-Qt5qqteFw@mail.gmail.com>
+Subject: Hydrant Flow Tests on 12/6/26
+To: jonathan.cronin@colostate.edu
+Content-Type: multipart/alternative; boundary="000000000000e08e03066204410b"
+Return-Path: jccronin84@gmail.com
+X-MS-Exchange-Organization-ExpirationStartTime: 07 Dec 2026 05:11:25.9966
+ (UTC)
+X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
+X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
+X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
+X-MS-Exchange-Organization-Network-Message-Id: a11c70fd-0bd0-4b8c-cfaf-08df54208b23
+X-EOPAttributedMessage: 0
+X-EOPTenantAttributedMessage: afb58802-ff7a-4bb1-ab21-367ff2ecfc8b:0
+X-MS-Exchange-Organization-MessageDirectionality: Incoming
+X-MS-PublicTrafficType: Email
+X-MS-TrafficTypeDiagnostic: CO1PEPF00018866:EE_|SJ2PR07MB9784:EE_|BY5PR07MB6968:EE_
+X-MS-Exchange-Organization-AuthSource: CO1PEPF00018866.namprd03.prod.outlook.com
+X-MS-Exchange-Organization-AuthAs: Anonymous
+X-MS-Office365-Filtering-Correlation-Id: a11c70fd-0bd0-4b8c-cfaf-08df54208b23
+X-MS-Exchange-AtpMessageProperties: SA|SL
+X-CSUTransport: ANTIPHISH0005
+X-MS-Exchange-Organization-SCL: 1
+X-Microsoft-Antispam: BCL:0;ARA:13230040|7093399015|260918215300599003|260918224100599003|11063799006|19002099009|261009223027099003|8096899003|16102099003|55112099003|18002099003|56012099006|5063699009|261022105027099003|261022075727099003|261028144727099003|261026140227099003|10067099003;
+X-Forefront-Antispam-Report: CIP:2607:f8b0:4864:20::f32;CTRY:;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail-qv1-xf32.google.com;PTR:mail-qv1-xf32.google.com;CAT:NONE;SFS:(13230040)(7093399015)(260918215300599003)(260918224100599003)(11063799006)(19002099009)(261009223027099003)(8096899003)(16102099003)(55112099003)(18002099003)(56012099006)(5063699009)(261022105027099003)(261022075727099003)(261028144727099003)(261026140227099003)(10067099003);DIR:INB;
+X-MS-Exchange-CrossTenant-OriginalArrivalTime: 07 Dec 2026 05:11:25.9652
+ (UTC)
+X-MS-Exchange-CrossTenant-Network-Message-Id: a11c70fd-0bd0-4b8c-cfaf-08df54208b23
+X-MS-Exchange-CrossTenant-Id: afb58802-ff7a-4bb1-ab21-367ff2ecfc8b
+X-MS-Exchange-CrossTenant-AuthSource: CO1PEPF00018866.namprd03.prod.outlook.com
+X-MS-Exchange-CrossTenant-AuthAs: Anonymous
+X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: SJ2PR07MB9784
+X-MS-Exchange-Transport-EndToEndLatency: 00:00:03.9862627
+X-MS-Exchange-Processed-By-BccFoldering: 15.21.0688.013
+X-Microsoft-Antispam-Mailbox-Delivery:
+	ucf:0;jmr:0;auth:0;dest:I;ENG:(910005)(944506478)(944626604)(920097)(930201)(20251009284)(140003)(1420198);
+X-Microsoft-Antispam-Message-Info:
+	=?utf-8?B?ZXl4QjFQdnNJaDk0YzEyZnc4VTl6R0ppQnAvMURwT013aCtQc3ZlTVk5dDVR?=
+ =?utf-8?B?V2FrQ0hxNHd4N2JNVU53dWl5bnJxK3QvV2xyYXpNaWt0WjZmeEczTHBmL3g2?=
+ =?utf-8?B?V040RVhJRjMvQTY3aVJocWlneGJ6Vy9qcGdROUozN2RudFVXVmM4VWFIc1Vt?=
+ =?utf-8?B?ZG12UW9GSnNQNXdPVUtMVHVGV0FjemxUNUhrVTIyd1dtVjFsRTVHYmQza3F6?=
+ =?utf-8?B?ZzZZbHA1aHNzcEpiNG1Ocisya1JKUzl3Lzd6NTc1SnovbWpFdUNFWU84YjFt?=
+ =?utf-8?B?dGlGZW50TUpwcHFab1h0QTlVeW0yRXlmVk5RU3EzVGpWT3I5Q2FIcitHRkgz?=
+ =?utf-8?B?WXVzMTlYM1pPZXdCTHh2QUllc0VSQnpWZXlEVVd0Nm53MWRlOURXZU9ERlJs?=
+ =?utf-8?B?Vno1c2dGNVA0MTRDTnlzVSttaEdEbGwwQkw1SmE0ZjUwY1VxSExJMmtidDli?=
+ =?utf-8?B?SmppM0JFY3lrc09XbVhHakxkSVpsTUwrY0kwQ2NmNEpQMnpOcEN3NFFsckto?=
+ =?utf-8?B?M1hpaWpNTnJIYWw3bGs3SkxhZVZHY2kycENTVXVlMkYwRGI3ZWRtZ1pCVGZI?=
+ =?utf-8?B?M3ZJaFJWRzdoOURDcC9PTUd0T3V0aUJyeXJqMWlZNDJ5MCtpa0ZzcDBhRGo3?=
+ =?utf-8?B?MHNyY0xYNE10MWs4aU5zdStNUjlCdVhHRkhwSzM0YTdDeUpBZCtOUTVrOWE0?=
+ =?utf-8?B?NXlEOGd5VnVucUttR04zMnNuYWRQRWc5WnA4MjB2RmdRL3N1aVJPNXJWQ1By?=
+ =?utf-8?B?QUNzcnQ0bndFVS8rL29oeFQzM3grbjRMcHk2RXRrRm80NDZNdlEzZU41U0gy?=
+ =?utf-8?B?SUJWdmJJb1BRY2hLdzZHdlFGNVZlWjJPN08zQUphcWduQXZ4L2hZVDRCOVNZ?=
+ =?utf-8?B?VTF0SlNQci9CeGRaTDRvRWRyeVRETUZoK0YxOUZHREVDNTh0MnRCUzlnMk5h?=
+ =?utf-8?B?NGVoandDRysyOFRScVY1OGVWMWgxZlAzaGI4Tk5IQ1pnRGNrYkhpUEFNbitB?=
+ =?utf-8?B?SjZEYndUdklmRHk1ZHJ0Q1g3UnhIZnhYMk85Qk9PK3ZBN041YXRtbW5JYzEv?=
+ =?utf-8?B?NHpZVTZwMzI2Y3YzNi9lUWY4OTdPVnFTYVA3YXFVbUtKazdZdUN4NkNRaVpO?=
+ =?utf-8?B?MElNV1VaYnhDZmxEUm1zdGtzUXJYcUJDblNxeG5pMG9PZG5zdTJxQldPKzlr?=
+ =?utf-8?B?eThBNDc3TEJKVGFrQWRmenR3bGw0RENRbXVJQkgwWElKc1A1Rkxaa05LSm5H?=
+ =?utf-8?B?OVVLSFU3R2VEZUhVd3lmUjJ1M0dpdkN6VjFXY3lsNXNEREtLMlpLbExxRzRs?=
+ =?utf-8?B?ck5YRE9qeXh6UnFuYTRmaWU0OUJWdXdxV0tackdqTDE3a3VBSjBObk9tMnp6?=
+ =?utf-8?B?UG95WDR6eHMzOGdlemFvUEV1VkdxQ2xDWlprZkJHSmVBeXpsUTlCTWxyTlRO?=
+ =?utf-8?B?bFdtSitnZm15QXV4bzhoUU5KZlpnODc1ZHM3QWNQNHZOS0Q2cU8zS21yQVli?=
+ =?utf-8?B?SzgvRngwZFc3Zkp5TEEvdXdqd0NJc1hlNmhRWjJWRmN2Q0FzaVZTcUxDMEpy?=
+ =?utf-8?B?dTMzaDc5NVNsbXo4OHhhU2h0eDlHSWlVNS9Uc05DcVlBOVlsN3A1L0hpSnpa?=
+ =?utf-8?B?Qk5obXk0bmFnMUlUM0pXZEpoTkRmeEdWZTVqMWd0SzJ4bDA2aHpJdEROL3BV?=
+ =?utf-8?B?U0hJSjd1WlEvQWxadEY1cU9WOHU4empKV1J6dDlUalpjNVB5bnFHSm1adnJB?=
+ =?utf-8?B?UEh5VENOZkJxbWJhQnNlbEQwTCt0bmNzUGJ2d2dNKzlzY2tCU1poZEppMUY4?=
+ =?utf-8?B?eHJnbm5qUEhYTXBRLzBJQ0RnYzVPc1BDenJqb3dqSTg5bUErT05tQXAwaFRr?=
+ =?utf-8?B?R2lyVTFFZEtsRk44bjFoNjZsczZuRytOS0Y5elRoaUNiRTVhS2tuK3l0YXNO?=
+ =?utf-8?B?d2FERGJHNlJGNGQwcTArMU5rUXVxbGgyM203d0xPeUJmMGhFSWhMZ1pab1N5?=
+ =?utf-8?B?dFJyNDNqZjdITmRFM2hBem9yTGgwQ3dqc1U0Z29oT2N0NzUwYkxaWGRHNDha?=
+ =?utf-8?B?NjZQZWJMVDNqZWFzcEJnWEtGSXFseG5WTk5FSkFab3UxSEYvL3pqVHJ1YllQ?=
+ =?utf-8?B?NzRTblQ5V2RFU1ovNlRlS05RcUtUUzNZdzJXU2p0NitMMnN2N1lCdVZrUGRK?=
+ =?utf-8?B?N1NLM2p1OW9vWWwxY0t1NG55aWFIRUUySkVBOThZbFNEUjdXRDVsN2p0cCty?=
+ =?utf-8?B?VzFuang3clRvL1VEQ2NPM28xWnMrakpudGRCV1F1UUNUZkNkR1I3SGNJL0Fj?=
+ =?utf-8?B?a1dmeWY1K3ZrTEovT2t1MEFsWllidnlFL0luUGxLTUM0K296L0xpUlNlZTNU?=
+ =?utf-8?B?cEpWVXVPWnJJSEUrNWIzUC9mNXBJYXAvQkJqeGFXQ1dHYm1OMTVmZi9Tdk9q?=
+ =?utf-8?B?cnU2V0lQaUZNdlA0em1wNTBDN21BZWlnejBrWmRJQVoyVkdaQUJZeWx0MTMr?=
+ =?utf-8?B?UytZRVRYRVQ5b2Y3cEhNd0VXSmFGaHA1UmZBbjh6TlFYcENFSkZPUTlPNElk?=
+ =?utf-8?B?ZVNFY05XRk1vTjhjNTM1ZDdDTFp1MncxTHk3U1JYbVNHU0MxSFZKTzF1NnU3?=
+ =?utf-8?B?V0lFVndlQUY3V0daa1ZqUndBSTBXQXBsV3E5MFpLZ1ZvUEdieEtIVU1FUDFj?=
+ =?utf-8?B?eWE1YmVxdVJJeHg3UXRQQXIva0p2bld0Lzg4Y3F3ckRXVm1UL05QanJCbWdv?=
+ =?utf-8?B?OFBYV0NZOGd4NTJteDUwREdlcTRRTUtqTUw0aStRRDI0aUdaYkltUjNtMWtF?=
+ =?utf-8?B?V3pEcDFmY1pvUU9KQWVROHhIblVSWTZYWFJqWlhab3pEMTVlNGdUVElpMGww?=
+ =?utf-8?B?RVFsU2NqVHRLOWpHUDlOSEJ5a24wTjhJVmdTd1ROTHUrelZoejNGVVNselh5?=
+ =?utf-8?B?NG1UaW5ZNkVNRnBmeGdwUGZpMy90NmxXSkFRZmNDOFlTOWNxS243VkhKOGgr?=
+ =?utf-8?B?Y1FyMVpSazhzUzRsUHZJZ0lzY1JUYlZHWkx0cGdpTGc0YUVoRy8xdEtxdjlY?=
+ =?utf-8?B?bU52ZDJRMVNBOEdzd2NCbFpJYVpwem1wSG8zK0lLMkphVzdkQ20zemtuY2V3?=
+ =?utf-8?B?dm4zcW1YdGVjTGRoRXpZdnJBUXp1UDVkRnJ4Ty9yMzZ1M3FaeVVMdHlYcW5L?=
+ =?utf-8?B?RDgvcHhFNTdjbzltVEl5WnkvNWwxZytTOXR6cHlnbjY0KzZhZjRDdHhGdXpk?=
+ =?utf-8?B?b29YZGx3YkdLMEtrdUhoTVhvbityTndSTHpXNk13WDdjNmoxQkYyT29tNjU3?=
+ =?utf-8?B?ME85cFRqcUhrTUREOEpMMG10Y1YzUnBPU3JwUVkvckdOMTNRUnkra0NQWHZW?=
+ =?utf-8?B?UUhXUkkwTjIzejVGcFVTTE0vRGlJdzBtVllnNExXcTdSTnNEbnFJQTFVVlBi?=
+ =?utf-8?Q?SJZbwq2QODsaWAOMUZL+bqzbJaDz9oCUhEgpqQgG?=
+MIME-Version: 1.0
+
+--000000000000e08e03066204410b
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+** Caution: EXTERNAL Sender **
+
+Team,
+
+I did a hydrant flow test today and the results are below. Please log this =
+in the system.
+
+Pressure hydrant ID: HYD-1024
+Flow hydrant ID: HYD-1025
+Static Pressure:  73 psi
+Residual Pressure:  62 psi
+Outlet: 2.5 in
+Pitot Pressure:  55 psi
+Flow during test:  1444 gpm
+Flow @ 20 psi:  2909 gpm
+
+thanks,
+OPERATOR
+
+--000000000000e08e03066204410b
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<html><head>
+<meta http-equiv=3D"Content-Type" content=3D"text/html; charset=3Dutf-8">
+</head>
+<body>
+<div>
+<p><span style=3D"background-color: #feec97; color: #000;"><strong>** Cauti=
+on: EXTERNAL Sender **</strong></span></p>
+</div>
+<div>
+<div dir=3D"ltr">Team,&nbsp;
+<div><br>
+</div>
+<div>I did a hydrant flow test today and the results are below. Please&nbsp=
+;log this in the system.&nbsp;</div>
+<div><br>
+</div>
+<div>Pressure hydrant ID: HYD-1024</div>
+<div>Flow hydrant ID: HYD-1025</div>
+<div>Static Pressure:&nbsp; 73 psi</div>
+<div>Residual Pressure:&nbsp; 62 psi</div>
+<div>Outlet: 2.5 in</div>
+<div>Pitot Pressure:&nbsp; 55 psi</div>
+<div>Flow during test:&nbsp; 1444 gpm</div>
+<div>Flow&nbsp;@ 20 psi:&nbsp; 2909 gpm</div>
+<div><br>
+</div>
+<div>thanks,</div>
+<div>OPERATOR</div>
+</div>
+</div>
+</body>
+</html>
+
+--000000000000e08e03066204410b--
