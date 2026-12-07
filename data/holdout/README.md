@@ -36,3 +36,9 @@ hold-out; report them separately.
 Ideas that test the agent honestly: two tests in one email; pressures written "72/55"; a forwarded
 email chain where the numbers are in the quoted part; outlet size in words ("two and a half inch");
 pitot given in gpm only; date written "4/14"; the flow and residual hydrant swapped in the wording.
+
+## Data note (2026-12-06)
+`holdout_05_form.pdf` was removed: it was built on a real vendor flow-test report, and the visual redaction left
+the original text (names, phone numbers, address, original readings) in the PDF text layer, which the agent reads.
+Lesson for the panel: visual redaction does not hide text from a language model. The file remains in git history;
+purge it (git filter-repo) before this repository is made public. A clean replacement will be typed from scratch.
