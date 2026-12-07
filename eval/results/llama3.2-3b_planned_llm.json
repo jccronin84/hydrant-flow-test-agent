@@ -1,0 +1,336 @@
+{
+ "summary": {
+  "label": "llama3.2-3b_planned_llm",
+  "model": "llama3.2:3b",
+  "mode": "planned",
+  "extractor": "llm",
+  "tests": 15,
+  "field_accuracy_pct": 99.2,
+  "escalation_recall_pct": 100.0,
+  "flag_recall_pct": 100.0,
+  "false_alarms": 1,
+  "mean_seconds_per_test": 10.8,
+  "guard_fallbacks": 0
+ },
+ "cases": [
+  {
+   "case": "email_01",
+   "fields_ok": "11/11",
+   "misses": [],
+   "expected": [],
+   "raised": [],
+   "false_alarms": [],
+   "seconds": 20.5,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_02",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [],
+   "raised": [],
+   "false_alarms": [],
+   "seconds": 12.4,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_03",
+   "fields_ok": "7/8",
+   "misses": [
+    "outlet 1 diameter_in: expected 2.5, got None"
+   ],
+   "expected": [],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [
+    "ESC_MISSING_FIELD"
+   ],
+   "seconds": 12.8,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_04",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "ESC_MISSING_FIELD"
+   ],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [],
+   "seconds": 13.9,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_05",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "ESC_RESIDUAL_GE_STATIC"
+   ],
+   "raised": [
+    "ESC_RESIDUAL_GE_STATIC"
+   ],
+   "false_alarms": [],
+   "seconds": 12.3,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_06",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "ESC_UNKNOWN_HYDRANT"
+   ],
+   "raised": [
+    "ESC_UNKNOWN_HYDRANT"
+   ],
+   "false_alarms": [],
+   "seconds": 12.5,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_07",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "ESC_AMBIGUOUS_HYDRANT"
+   ],
+   "raised": [
+    "ESC_AMBIGUOUS_HYDRANT"
+   ],
+   "false_alarms": [],
+   "seconds": 12.2,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "email_08",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "ESC_UNITS"
+   ],
+   "raised": [
+    "ESC_UNITS"
+   ],
+   "false_alarms": [],
+   "seconds": 11.9,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "pdf_01",
+   "fields_ok": "11/11",
+   "misses": [],
+   "expected": [],
+   "raised": [],
+   "false_alarms": [],
+   "seconds": 16.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "pdf_02",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "FLAG_LOW_DROP"
+   ],
+   "raised": [
+    "FLAG_LOW_DROP"
+   ],
+   "false_alarms": [],
+   "seconds": 12.1,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "pdf_03",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "FLAG_LARGE_MAIN",
+    "FLAG_LOW_DROP"
+   ],
+   "raised": [
+    "FLAG_LARGE_MAIN",
+    "FLAG_LOW_DROP"
+   ],
+   "false_alarms": [],
+   "seconds": 12.7,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "pdf_04",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "FLAG_STATIC_CHANGE"
+   ],
+   "raised": [
+    "FLAG_STATIC_CHANGE"
+   ],
+   "false_alarms": [],
+   "seconds": 12.6,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "csv_01_a",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [],
+   "raised": [],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "csv_01_b",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [],
+   "raised": [],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "csv_01_c",
+   "fields_ok": "8/8",
+   "misses": [],
+   "expected": [
+    "FLAG_LARGE_MAIN",
+    "FLAG_LOW_DROP"
+   ],
+   "raised": [
+    "FLAG_LARGE_MAIN",
+    "FLAG_LOW_DROP"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  }
+ ]
+}
