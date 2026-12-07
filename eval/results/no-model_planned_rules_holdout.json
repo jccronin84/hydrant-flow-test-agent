@@ -1,0 +1,47 @@
+{
+ "summary": {
+  "label": "no-model_planned_rules_holdout",
+  "model": null,
+  "mode": "planned",
+  "extractor": "rules",
+  "tests": 1,
+  "field_accuracy_pct": 25.0,
+  "escalation_recall_pct": 33.3,
+  "flag_recall_pct": null,
+  "false_alarms": 0,
+  "mean_seconds_per_test": 0.0,
+  "guard_fallbacks": 0
+ },
+ "cases": [
+  {
+   "case": "holdout_01",
+   "fields_ok": "2/8",
+   "misses": [
+    "residual_hydrant_id: expected '01234', got None",
+    "flow_hydrant_ids: expected ['56789'], got []",
+    "test_date: expected '2026-04-01', got None",
+    "static_psi: expected 46, got 47.0",
+    "residual_psi: expected 36, got 39.0",
+    "outlet 1 pitot_psi: expected 20, got None"
+   ],
+   "expected": [
+    "ESC_MISSING_FIELD",
+    "ESC_MULTIPLE_TESTS",
+    "ESC_UNKNOWN_HYDRANT"
+   ],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  }
+ ]
+}

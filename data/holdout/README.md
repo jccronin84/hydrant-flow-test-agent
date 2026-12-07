@@ -28,6 +28,9 @@ on inputs its builder did not design.
 | FLAG_LARGE_MAIN | Low drop on a 16 in or larger main |
 | FLAG_STATIC_CHANGE | Static more than 10 psi from the hydrant's last approved test |
 
+Note: holdout_01 was shown to the builder (Claude) before the multi-test and .eml fixes were written; its
+"before" score was recorded first so the fix can be judged against it.
+
 Ideas that test the agent honestly: two tests in one email; pressures written "72/55"; a forwarded
 email chain where the numbers are in the quoted part; outlet size in words ("two and a half inch");
 pitot given in gpm only; date written "4/14"; the flow and residual hydrant swapped in the wording.

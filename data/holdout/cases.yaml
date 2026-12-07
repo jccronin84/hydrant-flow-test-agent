@@ -1,8 +1,27 @@
 # One entry per test (an email with two tests = two entries with the same file).
-# Copy the template, remove `skip: true`, and fill in the answer.
+# Copy an entry, remove `skip: true`, and fill in the answer an engineer would give.
 cases:
   - case: holdout_01
-    file: holdout_01.txt
+    file: holdout_01_two_tests.eml
+    note: >-
+      Written by Jon Cronin. Forwarded chain with TWO tests at the same location: 1/2/26 (no hydrant IDs,
+      static 47 / residual 39 / pitot 20) and the retest on 4/1/26 after closed valves were found
+      (residual hydrant 01234, flow hydrant 56789, static 46 / residual 36 / pitot 20 = 750 gpm).
+      Outlet size is never stated. Expected fields are the most recent test. Correct handling: escalate,
+      because the submission holds two tests, neither hydrant ID is in GIS, and the outlet size is missing.
+    expected:
+      residual_hydrant_id: "01234"
+      flow_hydrant_ids: ["56789"]
+      test_date: "2026-04-01"
+      static_psi: 46
+      residual_psi: 36
+      outlets:
+        - {diameter_in: null, pitot_psi: 20, coefficient: null}
+    expected_escalations: [ESC_MULTIPLE_TESTS, ESC_UNKNOWN_HYDRANT, ESC_MISSING_FIELD]
+    expected_flags: []
+
+  - case: holdout_template
+    file: holdout_02.txt
     skip: true            # remove this line once the file exists
     expected:
       residual_hydrant_id: HYD-1017

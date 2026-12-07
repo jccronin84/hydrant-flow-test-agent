@@ -55,9 +55,12 @@ def score_fields(expected: dict, got: dict) -> tuple[int, int, list[str]]:
         for k in ("diameter_in", "pitot_psi", "coefficient"):
             n += 1
             gv = go[i].get(k) if i < len(go) else None
-            if k == "coefficient" and gv is None:
-                gv = 0.9  # documented default (M17-OUTLET-COEFFICIENT)
-            match = gv is not None and abs(float(gv) - float(o[k])) < 1e-6
+            if o.get(k) is None:  # the answer key says this value is not in the submission
+                match = gv is None
+            else:
+                if k == "coefficient" and gv is None:
+                    gv = 0.9  # documented default (M17-OUTLET-COEFFICIENT)
+                match = gv is not None and abs(float(gv) - float(o[k])) < 1e-6
             ok += match
             if not match:
                 misses.append(f"outlet {i + 1} {k}: expected {o[k]!r}, got {gv!r}")
