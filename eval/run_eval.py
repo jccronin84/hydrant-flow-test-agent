@@ -150,6 +150,7 @@ def main() -> None:
         "flag_recall_pct": round(100 * flag_hit / flag_exp, 1) if flag_exp else None,
         "false_alarms": false_alarms,
         "mean_seconds_per_test": round(sum(r["seconds"] for r in rows) / len(rows), 1),
+        "median_seconds_per_test": round(sorted(r["seconds"] for r in rows)[len(rows) // 2], 1),
         "guard_fallbacks": sum(1 for r in rows if r["fallback"]),
     }
     out = ROOT / "eval" / "results"

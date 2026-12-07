@@ -17,7 +17,10 @@ MODEL = os.environ.get("HFA_MODEL", "qwen2.5:7b")
 
 
 def client() -> OpenAI:
-    return OpenAI(base_url=BASE_URL, api_key=os.environ.get("HFA_API_KEY", "ollama"), timeout=600)
+    # Fail fast on a hung call (laptop sleep, model unloaded) instead of waiting out long retries;
+    # the guard and escalation rules handle a failed extraction safely.
+    timeout = float(os.environ.get("HFA_TIMEOUT_S", "180"))
+    return OpenAI(base_url=BASE_URL, api_key=os.environ.get("HFA_API_KEY", "ollama"), timeout=timeout, max_retries=1)
 
 
 def chat(messages: list[dict], *, model: str | None = None, json_mode: bool = False,

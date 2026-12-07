@@ -15,6 +15,21 @@ opens the original, and approves: target about **5 minutes** per test.
 
 *Fill in from timed reviews and `eval/results/`.*
 
+## Hold-out progression (scenarios written by Jon Cronin; 6 tests in 4 emails)
+These cases drove the fixes, so they are development cases; a separate true hold-out is reported below.
+
+| Run (qwen2.5:7b, planned) | Fields | Escalations | Flags | False alarms |
+|---|---|---|---|---|
+| Before (one test per email, raw .eml text) | 60.4% | 100% | 0% | 2 |
+| After multi-test extraction and .eml decoding | 95.8% | 83.3% | 75% | 2 |
+| After context-ID rule and reported-flow rule in code | 100% | 100% | 100% | 1 |
+| After projected-flow handling and tester-calculation checks | 100% | 100% | 100% | 0 |
+
+Seeded set after all fixes: 100% fields, escalations and flags, 0 false alarms (no regression).
+
+## True hold-out
+TBD: emails written after the fixes and not seen by the builder.
+
 ## Evaluation results (15 seeded tests)
 | Configuration | Field accuracy | Escalation recall | Flag recall | False alarms | Seconds per test |
 |---|---|---|---|---|---|
