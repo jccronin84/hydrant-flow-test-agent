@@ -77,7 +77,7 @@ def main() -> None:
     label = f"{a.model if uses_model else 'no-model'}_{a.mode}_{a.extractor}".replace(":", "-")
 
     cases = yaml.safe_load((ROOT / "eval" / "cases.yaml").read_text())["cases"]
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         store = EngineerStore(Path(tmp) / "eval.sqlite")
         store.import_seed_history()
         agent = Agent(store, model=a.model, mode=a.mode, extractor=a.extractor)
@@ -117,6 +117,7 @@ def main() -> None:
                          "false_alarms": fa, "seconds": round(timings.get(key, 0.0), 1),
                          "trace": ctx.tool_trace if ctx else [],
                          "fallback": any(e["step"] == "guard_fallback" for e in store.audit(ctx.run_id)) if ctx else None})
+        store.conn.close()  # Windows cannot delete an open SQLite file
 
     summary = {
         "label": label, "model": a.model if uses_model else None, "mode": a.mode, "extractor": a.extractor,

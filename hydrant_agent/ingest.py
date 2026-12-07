@@ -5,7 +5,11 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
+import logging
+
 from pypdf import PdfReader
+
+logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 from .schema import FieldTest, Outlet
 
