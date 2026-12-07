@@ -19,7 +19,7 @@ opens the original, and approves: target about **5 minutes** per test.
 | Configuration | Field accuracy | Escalation recall | Flag recall | False alarms | Seconds per test |
 |---|---|---|---|---|---|
 | No model (regex baseline) | 85.7% | 80% | 100% | 4 | <1 |
-| qwen2.5:7b, planned | TBD | TBD | TBD | TBD | TBD |
+| qwen2.5:7b, planned | 100% | 100% (6 of 6) | 100% (7 of 7) | 0 | 20 (about 23 for an email or PDF) |
 | qwen2.5:7b, agentic | TBD | TBD | TBD | TBD | TBD |
 | llama3.2:3b, planned | TBD | TBD | TBD | TBD | TBD |
 
