@@ -14,11 +14,40 @@ logging.getLogger("pypdf").setLevel(logging.ERROR)
 from .schema import FieldTest, Outlet
 
 
+def read_eml(path: Path) -> str:
+    """Decode a saved email (.eml): header summary + the plain-text body, quoted replies included.
+
+    Uses the text/plain part (quoted-printable and base64 decoded). Falls back to the HTML part with
+    tags removed when there is no plain-text part. The HTML copy is never added on top of the text.
+    """
+    import email
+    import html
+    import re
+    from email import policy
+
+    msg = email.message_from_bytes(Path(path).read_bytes(), policy=policy.default)
+    head = "\n".join(f"{k}: {msg[k]}" for k in ("From", "Date", "Subject") if msg[k])
+    part = msg.get_body(preferencelist=("plain",))
+    if part is not None:
+        body = part.get_content()
+    else:
+        part = msg.get_body(preferencelist=("html",))
+        raw = part.get_content() if part is not None else ""
+        raw = re.sub(r"(?is)<(script|style).*?</\1>", " ", raw)
+        raw = re.sub(r"(?i)<br\s*/?>|</(div|p|tr|li)>", "\n", raw)
+        body = html.unescape(re.sub(r"<[^>]+>", " ", raw))
+    body = body.replace("\r\n", "\n").replace("\xa0", " ").replace("\u202f", " ")
+    return f"{head}\n\n{body.strip()}\n"
+
+
 def read_text(path: Path) -> str:
     path = Path(path)
-    if path.suffix.lower() == ".pdf":
+    suffix = path.suffix.lower()
+    if suffix == ".pdf":
         return "\n".join((p.extract_text() or "") for p in PdfReader(str(path)).pages)
-    return path.read_text(errors="replace")
+    if suffix == ".eml":
+        return read_eml(path)
+    return path.read_text(encoding="utf-8", errors="replace")
 
 
 # Column map for the utility's CMMS/crew CSV export. Deterministic: no model needed for structured data.

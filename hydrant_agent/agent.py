@@ -106,6 +106,8 @@ class RunContext:
     stage_id: int | None = None
     tool_trace: list[str] = field(default_factory=list)
     llm_seconds: float = 0.0
+    extra_tests: list[FieldTest] = field(default_factory=list)   # other tests found in the same submission
+    tests_in_submission: int = 1
 
     @property
     def escalated(self) -> bool:
@@ -131,7 +133,15 @@ class Agent:
                 ctx.text = lines[0] + "\n" + lines[i + 1]
                 runs.append(self._run(ctx))
             return runs
-        return [self._run(RunContext(run_id=uuid.uuid4().hex[:12], path=path, source=source))]
+        first = self._run(RunContext(run_id=uuid.uuid4().hex[:12], path=path, source=source))
+        runs = [first]
+        # A thread can hold several tests (an original and a retest). Each becomes its own staged record.
+        for i, ft in enumerate(first.extra_tests, 2):
+            ctx = RunContext(run_id=uuid.uuid4().hex[:12], path=path, source=source, preset_fields=ft,
+                             text=first.text, tests_in_submission=first.tests_in_submission)
+            ctx.extraction_meta = {"method": f"llm (test {i} of {first.tests_in_submission} from one extraction)"}
+            runs.append(self._run(ctx))
+        return runs
 
     # ------------------------------------------------------------------ loop
     def _run(self, ctx: RunContext) -> RunContext:
@@ -223,24 +233,38 @@ class Agent:
 
     def _t_extract_fields(self, ctx: RunContext) -> dict:
         if ctx.preset_fields is not None:
-            ctx.fields, ctx.extraction_meta = ctx.preset_fields, {"method": "csv column map (deterministic)"}
+            ctx.fields = ctx.preset_fields
+            ctx.extraction_meta = ctx.extraction_meta or {"method": "csv column map (deterministic)"}
         elif self.extractor == "rules":
             ctx.fields, ctx.extraction_meta = extract.extract_with_rules(ctx.text), {"method": "regex baseline"}
         else:
             try:
-                ctx.fields, meta = extract.extract_with_llm(ctx.text, model=self.model)
-                ctx.extraction_meta = meta | {"method": "llm"}
+                tests, meta = extract.extract_with_llm(ctx.text, model=self.model)
+                ctx.fields, ctx.extra_tests = tests[0], tests[1:]
+                ctx.tests_in_submission = len(tests)
+                ctx.extraction_meta = meta | {"method": "llm" + (f" (test 1 of {len(tests)})" if len(tests) > 1 else "")}
                 ctx.llm_seconds += meta["seconds"]
             except Exception as e:
                 ctx.fields = FieldTest()
                 ctx.extraction_meta = {"method": "llm", "error": str(e)[:300]}
+        if ctx.tests_in_submission > 1:
+            ctx.findings.append(checks._f("INFO_MULTIPLE_TESTS", "info", "UTIL-MULTIPLE-TESTS",
+                                          f"This submission contains {ctx.tests_in_submission} tests. Each is staged "
+                                          "as its own record; this one is dated "
+                                          f"{ctx.fields.test_date or 'unknown'}."))
+        if ctx.fields.hydrant_id_from_context and ctx.fields.residual_hydrant_id:
+            ctx.findings.append(checks._f("FLAG_ID_FROM_CONTEXT", "flag", "UTIL-ID-FROM-CONTEXT",
+                                          f"Hydrant {ctx.fields.residual_hydrant_id} was not named with this test; it "
+                                          "was taken from another message in the thread (for example, 'same hydrants "
+                                          "as before'). Confirm the hydrant before approving."))
         bad = extract.ungrounded_values(ctx.fields, ctx.text)
         if bad:
             ctx.findings.append(checks._f("ESC_UNGROUNDED", "escalate", "M17-TEST-RECORD",
                                           "Extracted value(s) not found in the original submission: "
                                           + ", ".join(bad) + ". Check the original before logging."))
         return {"fields": ctx.fields.model_dump(), "ungrounded": bad,
-                "method": ctx.extraction_meta.get("method")}
+                "method": ctx.extraction_meta.get("method"),
+                "other_tests_in_submission": len(ctx.extra_tests)}
 
     def _t_lookup_hydrant(self, ctx: RunContext, hydrant_ref: str = "") -> dict:
         ref = hydrant_ref or (ctx.fields.residual_hydrant_id or "")

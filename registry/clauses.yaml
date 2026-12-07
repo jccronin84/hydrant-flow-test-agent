@@ -129,6 +129,24 @@ clauses:
       report suggests flowing more outlets or hydrants in future tests.
     value: 16
 
+  - id: UTIL-MULTIPLE-TESTS
+    source: Utility practice (this project)
+    clause: n/a
+    page: null
+    verified: true
+    paraphrase: >-
+      A submission can contain more than one test, such as an original test and a retest quoted in a reply
+      thread. Each test is staged and reviewed as its own record, linked to the same original submission.
+
+  - id: UTIL-ID-FROM-CONTEXT
+    source: Utility practice (this project)
+    clause: n/a
+    page: null
+    verified: true
+    paraphrase: >-
+      When a test's hydrant ID comes from a different message in the thread (for example, "we used the same
+      hydrants as before"), the record is flagged so the engineer confirms the hydrant before approving.
+
   - id: UTIL-HUMAN-APPROVAL
     source: Utility practice (this project)
     clause: n/a

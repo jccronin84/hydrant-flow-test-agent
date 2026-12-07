@@ -93,7 +93,7 @@ def show_original(source_id: int, key: str):
                f"`{src['sha256'][:16]}…` · " + ("unchanged since receipt" if intact else ":red[HASH MISMATCH]"))
     p = Path(src["stored_path"])
     with st.expander("View original submission"):
-        if p.suffix.lower() == ".pdf":
+        if p.suffix.lower() in (".pdf", ".eml"):
             st.text(ingest.read_text(p))
         else:
             st.code(p.read_text(errors="replace"), language=None)
@@ -121,7 +121,9 @@ with tab_inbox:
         UPLOADS.mkdir(parents=True, exist_ok=True)
         (UPLOADS / up.name).write_bytes(up.getvalue())
         st.success(f"Saved {up.name}")
-    files = sorted(INBOX.glob("*")) + sorted(UPLOADS.glob("*") if UPLOADS.exists() else [])
+    HOLDOUT = ROOT / "data" / "holdout"
+    files = (sorted(INBOX.glob("*")) + sorted(p for p in HOLDOUT.glob("*") if p.suffix.lower() in (".eml", ".txt", ".pdf", ".csv"))
+             + sorted(UPLOADS.glob("*") if UPLOADS.exists() else []))
     choice = st.multiselect("Choose submissions to process", [f.name for f in files])
     if st.button("Run agent", type="primary", disabled=not choice):
         agent = Agent(store, model=model, mode=mode, extractor=extractor)
