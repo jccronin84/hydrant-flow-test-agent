@@ -29,7 +29,7 @@ def pre_calc_checks(ft: FieldTest, gis_result: dict) -> list[dict]:
     status = gis_result.get("status")
     if not ft.residual_hydrant_id:
         out.append(_f("ESC_MISSING_FIELD", "escalate", "UTIL-REQUIRED-FIELDS",
-                      "The residual (test) hydrant is not identified in the submission."))
+                      "The test hydrant (where static and residual pressure were read) is not identified in the submission."))
     elif status == "not_found":
         out.append(_f("ESC_UNKNOWN_HYDRANT", "escalate", "M17-TEST-RECORD",
                       f"Hydrant '{ft.residual_hydrant_id}' is not in the GIS hydrant layer. "
@@ -95,8 +95,8 @@ def post_calc_checks(ft: FieldTest, result: calcs.TestResult, hydrant: dict, pri
     main = hydrant.get("main_diameter_in") if hydrant else None
     if low_drop and main and main >= large_main:
         out.append(_f("FLAG_LARGE_MAIN", "flag", "UTIL-LARGE-MAIN",
-                      f"GIS shows a {main:g}-in main at this hydrant. Future tests should flow more outlets or "
-                      "hydrants to produce a larger pressure drop."))
+                      f"GIS shows a {main:g}-in main at the test hydrant. On mains this size, future tests should flow "
+                      "more than one hydrant to produce a larger pressure drop."))
 
     if prior:
         ch = calcs.change_from_prior({"static_psi": ft.static_psi, "flow_at_rating_gpm": result.flow_at_rating_gpm},

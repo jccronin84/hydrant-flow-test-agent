@@ -53,7 +53,7 @@ TOOLS = [
      "description": "Extract the flow test fields from the submission into a validated record.",
      "parameters": {"type": "object", "properties": {}}}},
     {"type": "function", "function": {"name": "lookup_hydrant",
-     "description": "Look up the residual (test) hydrant in the GIS hydrant layer (read-only). Also runs the "
+     "description": "Look up the test hydrant (where static and residual pressure were read) in the GIS hydrant layer (read-only). Also runs the "
                     "required-data checks.",
      "parameters": {"type": "object", "properties": {"hydrant_ref": {"type": "string",
                     "description": "Hydrant ID as written in the submission"}}, "required": ["hydrant_ref"]}}},

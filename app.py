@@ -212,7 +212,7 @@ with tab_history:
         st.write("No approved tests yet.")
     else:
         df_h = pd.DataFrame(logged)
-        hid = st.selectbox("Residual (test) hydrant", df_h["residual_hydrant_id"],
+        hid = st.selectbox("Test hydrant (static and residual pressure)", df_h["residual_hydrant_id"],
                            format_func=lambda h: f"{h} ({int(df_h.set_index('residual_hydrant_id').loc[h, 'n'])} tests)")
         g = gis.lookup(hid).get("hydrant") or {}
         st.caption(f"{g.get('address', '')} · {g.get('main_diameter_in', '?')}-in main · {g.get('pressure_zone', '')} · "

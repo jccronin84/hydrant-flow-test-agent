@@ -71,7 +71,7 @@ clauses:
     page: null
     verified: false
     paraphrase: >-
-      A flow test record identifies the residual (test) hydrant and the flow
+      A flow test record identifies the test hydrant (where static and residual pressure are read) and the flow
       hydrants, and records the static pressure before flowing, the residual
       pressure while flowing, and the pitot pressure and outlet size at each
       flowing outlet, with the date and time of the test.
@@ -103,7 +103,7 @@ clauses:
     page: null
     verified: true
     paraphrase: >-
-      A record cannot be computed without the residual hydrant ID, static
+      A record cannot be computed without the test hydrant ID, static
       pressure, residual pressure, and a flow for at least one flowing outlet
       (pitot pressure and outlet size, or the flow in gpm as reported). Missing
       any of these is escalated to an engineer.
@@ -125,10 +125,10 @@ clauses:
     page: null
     verified: true
     paraphrase: >-
-      On mains 16 inches and larger, a single flowing outlet often cannot produce
-      a meaningful pressure drop. When the drop is small on a large main, the
-      report suggests flowing more outlets or hydrants in future tests.
-    value: 16
+      On mains 12 inches and larger, flowing a single hydrant often cannot produce
+      a meaningful pressure drop. When the drop is small on a main this size, the
+      report recommends flowing more than one hydrant in future tests.
+    value: 12
 
   - id: UTIL-MULTIPLE-TESTS
     source: Utility practice (this project)

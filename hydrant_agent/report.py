@@ -25,7 +25,7 @@ def render_draft_report(staged: dict, hydrant: dict | None, source: dict | None)
     findings = json.loads(staged["findings_json"]) if isinstance(staged.get("findings_json"), str) else staged["findings"]
     f, r = p["fields"], p.get("result")
     esc = lambda x: html.escape(str(x)) if x is not None else "&mdash;"
-    rows = [("Residual (test) hydrant", staged.get("residual_hydrant_id")),
+    rows = [("Test hydrant", staged.get("residual_hydrant_id")),
             ("Flow hydrant(s)", ", ".join(f.get("flow_hydrant_ids") or [])),
             ("Test date and time", f"{f.get('test_date') or ''} {f.get('test_time') or ''}"),
             ("Tested by", f.get("tester_org")),

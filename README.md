@@ -53,7 +53,7 @@ streamlit run app.py
 2. **Inbox:** choose one or more submissions in `data/inbox/` (or upload one) and click **Run agent**.
 3. **Review queue:** check the extracted fields, the GIS and CMMS match, the flow-pressure curve and the
    cited findings; open the original submission; download the DRAFT report; approve or reject.
-4. **Hydrant history:** every approved test for a residual hydrant, with trend, curves and links to originals.
+4. **Hydrant history:** every approved test for a test hydrant, with trend, curves and links to originals.
 5. **Audit log:** every tool call, guard decision and approval.
 
 To start over: `python scripts/reset_demo.py` (clears the local database and stored copies only).
@@ -123,6 +123,6 @@ In priority order, from gaps the evaluation found:
   time of the test, tank levels, pump operation and future conditions.
 * No elevation correction between the residual and flow hydrants.
 * Never approves records, writes to GIS or CMMS, signs, or sends. Reports are always DRAFT.
-* No map view yet. Tests are keyed to the residual hydrant's GIS ID, and GIS carries coordinates, so a
+* No map view yet. Tests are keyed to the test hydrant's GIS ID, and GIS carries coordinates, so a
   map page can be added without changing the data model.
 * A small local model can misread unusual wording; the evaluation measures how often.

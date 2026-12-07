@@ -106,7 +106,7 @@ TESTS = [
          outlets=[(2.5, 15, 0.9), (2.5, 14, 0.8)], escalate=[], flags=[]),
     dict(case="pdf_02", file="pdf_02_small_drop.pdf", residual_hydrant="HYD-1010", flow_hydrants=["HYD-1011"],
          date="2026-06-10", time="09:30", org="Front Range Fire Protection LLC", static=88, residual=82,
-         outlets=[(2.5, 22, 0.9)], escalate=[], flags=["FLAG_LOW_DROP"]),
+         outlets=[(2.5, 22, 0.9)], escalate=[], flags=["FLAG_LOW_DROP", "FLAG_LARGE_MAIN"]),
     dict(case="pdf_03", file="pdf_03_large_main.pdf", residual_hydrant="HYD-1012", flow_hydrants=["HYD-1013"],
          date="2026-06-16", time="13:40", org="Summit Engineering Group", static=96, residual=92,
          outlets=[(2.5, 30, 0.9)], escalate=[], flags=["FLAG_LOW_DROP", "FLAG_LARGE_MAIN"]),

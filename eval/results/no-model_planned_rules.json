@@ -10,6 +10,7 @@
   "flag_recall_pct": 100.0,
   "false_alarms": 4,
   "mean_seconds_per_test": 0.0,
+  "median_seconds_per_test": 0.0,
   "guard_fallbacks": 0
  },
  "cases": [
@@ -231,9 +232,11 @@
    "fields_ok": "8/8",
    "misses": [],
    "expected": [
+    "FLAG_LARGE_MAIN",
     "FLAG_LOW_DROP"
    ],
    "raised": [
+    "FLAG_LARGE_MAIN",
     "FLAG_LOW_DROP"
    ],
    "false_alarms": [],

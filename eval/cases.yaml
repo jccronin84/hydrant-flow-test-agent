@@ -162,6 +162,7 @@ cases:
   expected_escalations: []
   expected_flags:
   - FLAG_LOW_DROP
+  - FLAG_LARGE_MAIN
 - case: pdf_03
   file: pdf_03_large_main.pdf
   expected:
