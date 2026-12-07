@@ -100,6 +100,20 @@ submission -> read -> extract (LLM, schema + grounding check) -> GIS lookup -> e
 | `eval/` | Answer key, evaluation script, results |
 | `tests/` | Unit and boundary tests |
 
+## Planned improvements
+
+In priority order, from gaps the evaluation found:
+
+1. **Spreadsheet column mapping.** The model proposes how a new spreadsheet's columns map to the test fields;
+   code validates the mapping; the engineer confirms it once per sender. Today only the crew-export columns are read.
+2. **Excel (.xlsx) files.** Read the first sheet with the same column rules as CSV. Today spreadsheets must be saved as CSV.
+3. **Several flow hydrants in one spreadsheet test.** Group rows (or outlet columns) that belong to one test. Today a
+   CSV row is one test with one outlet.
+4. **Duplicate detection across submissions.** Recognize a test that arrives twice (for example, in an original email
+   and again quoted in a reply) and link it to the earlier record instead of staging it again.
+5. **Outlook .msg files.** Convert to the same text the .eml reader produces.
+6. **Map view.** Show GIS hydrants on a map; select one to see its test history. Records are already keyed by GIS ID.
+
 ## What it does not do
 
 * No scanned or handwritten forms. Outlook `.msg` files are not read; save or forward them as `.eml`.
