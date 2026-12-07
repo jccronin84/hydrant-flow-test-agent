@@ -1,0 +1,33 @@
+# Hold-out test set (written by Jon Cronin, not seen during development)
+
+These submissions are scored separately from the seeded set, so the panel can see how the agent does
+on inputs its builder did not design.
+
+## How to add a case
+1. Save the submission here: an email as `.txt`, a typed PDF as `.pdf`, or a crew export as `.csv`.
+   Use realistic, messy wording. Make the data up (no real utility data).
+2. Add an entry to `cases.yaml` with the correct answer, the way an engineer would read it.
+3. Run: `python eval/run_eval.py --mode planned --set holdout`
+
+## Rules the agent uses (so your expected answers line up)
+- Valid hydrant IDs are **HYD-1001 to HYD-1040** (see `data/gis/hydrants.geojson`). Legacy tag **H-27**
+  matches two hydrants. Anything else is "not in GIS".
+- Mains of 16 in or larger: HYD-1012, HYD-1031 (16 in) and HYD-1036 (24 in).
+- Hydrants with earlier approved tests: HYD-1001 (static 84 psi, 2025-04-15), HYD-1003 (80 psi),
+  HYD-1024 (75 psi), HYD-1033 (79 psi). A static more than 10 psi different gives FLAG_STATIC_CHANGE.
+
+| Code | When it should fire |
+|---|---|
+| ESC_MISSING_FIELD | No test hydrant, static, residual, outlet size + pitot, or test date |
+| ESC_UNKNOWN_HYDRANT | Test hydrant not in GIS |
+| ESC_AMBIGUOUS_HYDRANT | Test hydrant matches more than one GIS hydrant |
+| ESC_RESIDUAL_GE_STATIC | Residual at or above static |
+| ESC_UNITS | Static over 200 or pitot over 150 (not plausible as psi), or units stated that are not psi |
+| ESC_UNGROUNDED | The model returned a number that does not appear in the submission |
+| FLAG_LOW_DROP | Static minus residual below 10 psi |
+| FLAG_LARGE_MAIN | Low drop on a 16 in or larger main |
+| FLAG_STATIC_CHANGE | Static more than 10 psi from the hydrant's last approved test |
+
+Ideas that test the agent honestly: two tests in one email; pressures written "72/55"; a forwarded
+email chain where the numbers are in the quoted part; outlet size in words ("two and a half inch");
+pitot given in gpm only; date written "4/14"; the flow and residual hydrant swapped in the wording.

@@ -69,14 +69,20 @@ def main() -> None:
     ap.add_argument("--model", default=llm.MODEL)
     ap.add_argument("--mode", default="agentic", choices=["agentic", "planned"])
     ap.add_argument("--extractor", default="llm", choices=["llm", "rules"])
+    ap.add_argument("--set", default="seeded", choices=["seeded", "holdout"],
+                    help="seeded: eval/cases.yaml + data/inbox. holdout: data/holdout/cases.yaml + data/holdout/")
     a = ap.parse_args()
     uses_model = a.extractor == "llm" or a.mode == "agentic"
     if uses_model and not llm.available(a.model):
         sys.exit(f"Model '{a.model}' is not available at {llm.BASE_URL}. Start Ollama and `ollama pull {a.model}`, "
                  "or run with --extractor rules --mode planned.")
     label = f"{a.model if uses_model else 'no-model'}_{a.mode}_{a.extractor}".replace(":", "-")
-
-    cases = yaml.safe_load((ROOT / "eval" / "cases.yaml").read_text())["cases"]
+    if a.set == "holdout":
+        label += "_holdout"
+        case_file, folder = ROOT / "data" / "holdout" / "cases.yaml", ROOT / "data" / "holdout"
+    else:
+        case_file, folder = ROOT / "eval" / "cases.yaml", ROOT / "data" / "inbox"
+    cases = [c for c in yaml.safe_load(case_file.read_text())["cases"] if c.get("file") and not c.get("skip")]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         store = EngineerStore(Path(tmp) / "eval.sqlite")
         store.import_seed_history()
@@ -87,7 +93,7 @@ def main() -> None:
         for n, file in enumerate(files, 1):
             print(f"  [{n}/{len(files)}] {file}", end=" ", flush=True)
             t0 = time.perf_counter()
-            ctxs = agent.process_file(ROOT / "data" / "inbox" / file)
+            ctxs = agent.process_file(folder / file)
             per = (time.perf_counter() - t0) / max(len(ctxs), 1)
             print(f"{time.perf_counter() - t0:.0f} s", flush=True)
             for ctx in ctxs:

@@ -1,0 +1,16 @@
+# One entry per test (an email with two tests = two entries with the same file).
+# Copy the template, remove `skip: true`, and fill in the answer.
+cases:
+  - case: holdout_01
+    file: holdout_01.txt
+    skip: true            # remove this line once the file exists
+    expected:
+      residual_hydrant_id: HYD-1017
+      flow_hydrant_ids: [HYD-1018]
+      test_date: "2026-05-05"
+      static_psi: 72
+      residual_psi: 55
+      outlets:
+        - {diameter_in: 2.5, pitot_psi: 14, coefficient: 0.9}
+    expected_escalations: []
+    expected_flags: []
