@@ -29,7 +29,9 @@ on inputs its builder did not design.
 | FLAG_STATIC_CHANGE | Static more than 10 psi from the hydrant's last approved test |
 
 Note: holdout_01a, 01b, 02a and 02b (written by Jon Cronin) were shown to the builder (Claude) before the multi-test and .eml fixes were written; their
-"before" score was recorded first so the fix can be judged against it.
+"before" score was recorded first so the fix can be judged against it. Because fixes were then made against
+them, they are now development cases. Cases added after 2026-12-06 that the builder has not seen are the true
+hold-out; report them separately.
 
 Ideas that test the agent honestly: two tests in one email; pressures written "72/55"; a forwarded
 email chain where the numbers are in the quoted part; outlet size in words ("two and a half inch");

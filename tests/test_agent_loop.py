@@ -144,3 +144,19 @@ def test_flow_mismatch_is_flagged(store, monkeypatch):
     src = INBOX.parent / "holdout" / "holdout_02b_reply_retest_complete.eml"
     ctx = Agent(store, mode="planned", extractor="llm").process_file(src)[0]
     assert "FLAG_FLOW_MISMATCH" in {f["code"] for f in ctx.findings}
+
+
+def test_context_ids_decided_in_code():
+    from hydrant_agent.schema import FieldTest
+    text = "We used the same hydrants as before. The pressure hydrant ID 01234 ..."
+    new = FieldTest(residual_hydrant_id="01234", flow_hydrant_ids=["56789"], test_date="2026-04-01",
+                    hydrant_id_from_context=True)            # the model's wrong 'true' is ignored
+    old = FieldTest(residual_hydrant_id=None, test_date="2026-01-02")
+    new_, old_ = extract.resolve_context_ids([new, old], text)
+    assert not new_.hydrant_id_from_context
+    assert old_.residual_hydrant_id == "01234" and old_.flow_hydrant_ids == ["56789"] and old_.hydrant_id_from_context
+    single = FieldTest(residual_hydrant_id="H-27", hydrant_id_from_context=True)
+    assert not extract.resolve_context_ids([single], "old tag H-27")[0].hydrant_id_from_context
+    no_phrase = FieldTest(residual_hydrant_id=None, test_date="2026-01-02")
+    assert extract.resolve_context_ids([FieldTest(residual_hydrant_id="HYD-1017", test_date="2026-04-01"),
+                                        no_phrase], "different hydrant")[1].residual_hydrant_id is None

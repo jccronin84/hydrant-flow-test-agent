@@ -240,6 +240,7 @@ class Agent:
         else:
             try:
                 tests, meta = extract.extract_with_llm(ctx.text, model=self.model)
+                tests = extract.resolve_context_ids(tests, ctx.text)
                 ctx.fields, ctx.extra_tests = tests[0], tests[1:]
                 ctx.tests_in_submission = len(tests)
                 ctx.extraction_meta = meta | {"method": "llm" + (f" (test 1 of {len(tests)})" if len(tests) > 1 else "")}
