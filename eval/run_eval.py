@@ -100,15 +100,22 @@ def main() -> None:
             per = (time.perf_counter() - t0) / max(len(ctxs), 1)
             print(f"{time.perf_counter() - t0:.0f} s", flush=True)
             for ctx in ctxs:
-                key = (file, (ctx.fields.residual_hydrant_id if ctx.fields else None))
-                runs[key] = ctx
-                timings[key] = per
+                runs.setdefault(file, []).append(ctx)
+                timings[file] = per
 
         rows, tot_ok, tot_n = [], 0, 0
         esc_exp = esc_hit = flag_exp = flag_hit = false_alarms = 0
         for c in cases:
-            key = (c["file"], c["expected"]["residual_hydrant_id"])
-            ctx = runs.get(key) or next((v for k, v in runs.items() if k[0] == c["file"]), None)
+            # match a case to the run for the same file and test date; else the run for the same residual
+            # hydrant; else the first run for the file (a test the agent missed scores against it)
+            cands = runs.get(c["file"], [])
+            e = c["expected"]
+            same = lambda x, k: x.fields and getattr(x.fields, k) == e.get(k)
+            ctx = (next((x for x in cands if same(x, "test_date") and same(x, "residual_hydrant_id")), None)
+                   or next((x for x in cands if same(x, "test_date")), None)
+                   or next((x for x in cands if x.fields and x.fields.residual_hydrant_id == e.get("residual_hydrant_id")), None)
+                   or (cands[0] if cands else None))
+            key = c["file"]
             got = ctx.fields.model_dump() if ctx and ctx.fields else {}
             ok, n, misses = score_fields(c["expected"], got)
             tot_ok, tot_n = tot_ok + ok, tot_n + n

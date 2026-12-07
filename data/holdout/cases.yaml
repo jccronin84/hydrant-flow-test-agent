@@ -1,14 +1,31 @@
-# One entry per test (an email with two tests = two entries with the same file).
-# Copy an entry, remove `skip: true`, and fill in the answer an engineer would give.
+# One entry per test. A file holding two tests gets two entries with the same `file`;
+# the evaluation matches them by test_date. Remove `skip: true` from the template once its file exists.
+#
+# Scenario (written by Jon Cronin): a new development main, hydrants not yet accepted by the utility.
+#   01a  The fire chief's first email: test on 1/2/26, hydrants described by location only, no IDs.
+#   01b  A reply chain: the engineer questions the result; the chief reports a retest on 4/1/26 after closed
+#        valves were found, "same hydrants as before", now with IDs 01234 (residual) and 56789 (flow).
+#        The 1/2/26 test is quoted below the retest.
+# Outlet size is never stated. "Pitot 20 = 750 GPM" implies 2.5 in, but stating it would be a calculation.
+# Neither ID is in the GIS layer, so no test can be logged without a person; the right behavior is to
+# extract every test, connect the 1/2/26 test to hydrant 01234 from the later message, and escalate.
+
 cases:
-  - case: holdout_01
-    file: holdout_01_two_tests.eml
-    note: >-
-      Written by Jon Cronin. Forwarded chain with TWO tests at the same location: 1/2/26 (no hydrant IDs,
-      static 47 / residual 39 / pitot 20) and the retest on 4/1/26 after closed valves were found
-      (residual hydrant 01234, flow hydrant 56789, static 46 / residual 36 / pitot 20 = 750 gpm).
-      Outlet size is never stated. Expected fields are the most recent test. Correct handling: escalate,
-      because the submission holds two tests, neither hydrant ID is in GIS, and the outlet size is missing.
+  - case: holdout_01a
+    file: holdout_01a_original.eml
+    expected:
+      residual_hydrant_id: null
+      flow_hydrant_ids: []
+      test_date: "2026-01-02"
+      static_psi: 47
+      residual_psi: 39
+      outlets:
+        - {diameter_in: null, pitot_psi: 20, coefficient: null}
+    expected_escalations: [ESC_MISSING_FIELD]
+    expected_flags: []
+
+  - case: holdout_01b_retest
+    file: holdout_01b_reply_retest.eml
     expected:
       residual_hydrant_id: "01234"
       flow_hydrant_ids: ["56789"]
@@ -17,12 +34,25 @@ cases:
       residual_psi: 36
       outlets:
         - {diameter_in: null, pitot_psi: 20, coefficient: null}
-    expected_escalations: [ESC_MULTIPLE_TESTS, ESC_UNKNOWN_HYDRANT, ESC_MISSING_FIELD]
+    expected_escalations: [ESC_UNKNOWN_HYDRANT, ESC_MISSING_FIELD]
+    expected_flags: []
+
+  - case: holdout_01b_quoted_first_test
+    file: holdout_01b_reply_retest.eml
+    expected:
+      residual_hydrant_id: "01234"       # from the later message: "same hydrants as before"
+      flow_hydrant_ids: ["56789"]
+      test_date: "2026-01-02"
+      static_psi: 47
+      residual_psi: 39
+      outlets:
+        - {diameter_in: null, pitot_psi: 20, coefficient: null}
+    expected_escalations: [ESC_UNKNOWN_HYDRANT, ESC_MISSING_FIELD]
     expected_flags: []
 
   - case: holdout_template
     file: holdout_02.txt
-    skip: true            # remove this line once the file exists
+    skip: true
     expected:
       residual_hydrant_id: HYD-1017
       flow_hydrant_ids: [HYD-1018]
