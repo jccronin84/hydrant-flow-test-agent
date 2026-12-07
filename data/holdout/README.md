@@ -40,5 +40,5 @@ pitot given in gpm only; date written "4/14"; the flow and residual hydrant swap
 ## Data note (2026-12-06)
 `holdout_05_form.pdf` was removed: it was built on a real vendor flow-test report, and the visual redaction left
 the original text (names, phone numbers, address, original readings) in the PDF text layer, which the agent reads.
-Lesson for the panel: visual redaction does not hide text from a language model. The file remains in git history;
-purge it (git filter-repo) before this repository is made public. A clean replacement will be typed from scratch.
+Lesson for the panel: visual redaction does not hide text from a language model. The file was purged from git history on 2026-12-06 (git filter-repo, force-push).
+A clean replacement will be typed from scratch.
