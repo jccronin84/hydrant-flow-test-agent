@@ -4,12 +4,13 @@
   "model": "qwen2.5:7b",
   "mode": "planned",
   "extractor": "llm",
-  "tests": 6,
-  "field_accuracy_pct": 95.8,
-  "escalation_recall_pct": 83.3,
-  "flag_recall_pct": 75.0,
-  "false_alarms": 2,
-  "mean_seconds_per_test": 32.0,
+  "tests": 10,
+  "field_accuracy_pct": 86.0,
+  "escalation_recall_pct": 100.0,
+  "flag_recall_pct": 100.0,
+  "false_alarms": 0,
+  "mean_seconds_per_test": 32.3,
+  "median_seconds_per_test": 34.8,
   "guard_fallbacks": 0
  },
  "cases": [
@@ -24,7 +25,7 @@
     "ESC_MISSING_FIELD"
    ],
    "false_alarms": [],
-   "seconds": 42.2,
+   "seconds": 49.0,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -36,21 +37,18 @@
   },
   {
    "case": "holdout_01b_retest",
-   "fields_ok": "8/8",
+   "fields_ok": "10/10",
    "misses": [],
    "expected": [
-    "ESC_MISSING_FIELD",
-    "ESC_UNKNOWN_HYDRANT"
+    "ESC_UNKNOWN_HYDRANT",
+    "FLAG_REPORTED_FLOW"
    ],
    "raised": [
-    "ESC_MISSING_FIELD",
     "ESC_UNKNOWN_HYDRANT",
-    "FLAG_ID_FROM_CONTEXT"
+    "FLAG_REPORTED_FLOW"
    ],
-   "false_alarms": [
-    "FLAG_ID_FROM_CONTEXT"
-   ],
-   "seconds": 28.9,
+   "false_alarms": [],
+   "seconds": 34.8,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -62,21 +60,20 @@
   },
   {
    "case": "holdout_01b_quoted_first_test",
-   "fields_ok": "6/8",
-   "misses": [
-    "residual_hydrant_id: expected '01234', got None",
-    "flow_hydrant_ids: expected ['56789'], got []"
-   ],
+   "fields_ok": "8/8",
+   "misses": [],
    "expected": [
     "ESC_MISSING_FIELD",
     "ESC_UNKNOWN_HYDRANT",
     "FLAG_ID_FROM_CONTEXT"
    ],
    "raised": [
-    "ESC_MISSING_FIELD"
+    "ESC_MISSING_FIELD",
+    "ESC_UNKNOWN_HYDRANT",
+    "FLAG_ID_FROM_CONTEXT"
    ],
    "false_alarms": [],
-   "seconds": 28.9,
+   "seconds": 34.8,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -97,7 +94,7 @@
     "ESC_MISSING_FIELD"
    ],
    "false_alarms": [],
-   "seconds": 31.8,
+   "seconds": 36.1,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -109,16 +106,12 @@
   },
   {
    "case": "holdout_02b_retest",
-   "fields_ok": "8/8",
+   "fields_ok": "10/10",
    "misses": [],
    "expected": [],
-   "raised": [
-    "FLAG_ID_FROM_CONTEXT"
-   ],
-   "false_alarms": [
-    "FLAG_ID_FROM_CONTEXT"
-   ],
-   "seconds": 30.1,
+   "raised": [],
+   "false_alarms": [],
+   "seconds": 36.8,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -145,7 +138,7 @@
     "FLAG_LOW_DROP"
    ],
    "false_alarms": [],
-   "seconds": 30.1,
+   "seconds": 36.8,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -153,6 +146,105 @@
     "find_work_order",
     "compute_flow",
     "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "holdout_03",
+   "fields_ok": "10/10",
+   "misses": [],
+   "expected": [],
+   "raised": [],
+   "false_alarms": [],
+   "seconds": 32.6,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "holdout_04",
+   "fields_ok": "10/10",
+   "misses": [],
+   "expected": [
+    "FLAG_FLOW_MISMATCH"
+   ],
+   "raised": [
+    "FLAG_FLOW_MISMATCH"
+   ],
+   "false_alarms": [],
+   "seconds": 31.9,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "compute_flow",
+    "check_history",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "holdout_05",
+   "fields_ok": "10/10",
+   "misses": [],
+   "expected": [
+    "ESC_MISSING_FIELD"
+   ],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [],
+   "seconds": 29.9,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "holdout_06",
+   "fields_ok": "4/18",
+   "misses": [
+    "residual_hydrant_id: expected 'HYD-1036', got None",
+    "flow_hydrant_ids: expected ['HYD-1039', 'HYD-1038', 'HYD-1037'], got []",
+    "static_psi: expected 61, got None",
+    "residual_psi: expected 52, got None",
+    "reported_projected_flow_gpm: expected 6676, got None",
+    "outlet 1 diameter_in: expected 2.5, got None",
+    "outlet 1 pitot_psi: expected 50, got None",
+    "outlet 1 reported_flow_gpm: expected 1186, got None",
+    "outlet 2 diameter_in: expected 2.5, got None",
+    "outlet 2 pitot_psi: expected 36, got None",
+    "outlet 2 reported_flow_gpm: expected 1007, got None",
+    "outlet 3 diameter_in: expected 2.5, got None",
+    "outlet 3 pitot_psi: expected 20, got None",
+    "outlet 3 reported_flow_gpm: expected 750, got None"
+   ],
+   "expected": [
+    "ESC_MISSING_FIELD"
+   ],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
     "stage_record"
    ],
    "fallback": false

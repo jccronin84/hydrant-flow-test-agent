@@ -8,8 +8,9 @@
   "field_accuracy_pct": 100.0,
   "escalation_recall_pct": 100.0,
   "flag_recall_pct": 100.0,
-  "false_alarms": 1,
-  "mean_seconds_per_test": 23.0,
+  "false_alarms": 0,
+  "mean_seconds_per_test": 29.1,
+  "median_seconds_per_test": 33.3,
   "guard_fallbacks": 0
  },
  "cases": [
@@ -20,7 +21,7 @@
    "expected": [],
    "raised": [],
    "false_alarms": [],
-   "seconds": 32.9,
+   "seconds": 56.6,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -39,7 +40,7 @@
    "expected": [],
    "raised": [],
    "false_alarms": [],
-   "seconds": 28.9,
+   "seconds": 34.4,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -58,7 +59,7 @@
    "expected": [],
    "raised": [],
    "false_alarms": [],
-   "seconds": 26.6,
+   "seconds": 33.3,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -81,7 +82,7 @@
     "ESC_MISSING_FIELD"
    ],
    "false_alarms": [],
-   "seconds": 28.0,
+   "seconds": 32.2,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -102,7 +103,7 @@
     "ESC_RESIDUAL_GE_STATIC"
    ],
    "false_alarms": [],
-   "seconds": 26.8,
+   "seconds": 32.0,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -123,7 +124,7 @@
     "ESC_UNKNOWN_HYDRANT"
    ],
    "false_alarms": [],
-   "seconds": 28.2,
+   "seconds": 33.5,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -141,13 +142,10 @@
     "ESC_AMBIGUOUS_HYDRANT"
    ],
    "raised": [
-    "ESC_AMBIGUOUS_HYDRANT",
-    "FLAG_ID_FROM_CONTEXT"
+    "ESC_AMBIGUOUS_HYDRANT"
    ],
-   "false_alarms": [
-    "FLAG_ID_FROM_CONTEXT"
-   ],
-   "seconds": 26.8,
+   "false_alarms": [],
+   "seconds": 32.1,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -168,7 +166,7 @@
     "ESC_UNITS"
    ],
    "false_alarms": [],
-   "seconds": 28.1,
+   "seconds": 32.5,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -185,7 +183,7 @@
    "expected": [],
    "raised": [],
    "false_alarms": [],
-   "seconds": 36.1,
+   "seconds": 40.7,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -202,13 +200,15 @@
    "fields_ok": "8/8",
    "misses": [],
    "expected": [
+    "FLAG_LARGE_MAIN",
     "FLAG_LOW_DROP"
    ],
    "raised": [
+    "FLAG_LARGE_MAIN",
     "FLAG_LOW_DROP"
    ],
    "false_alarms": [],
-   "seconds": 27.0,
+   "seconds": 34.7,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -233,7 +233,7 @@
     "FLAG_LOW_DROP"
    ],
    "false_alarms": [],
-   "seconds": 27.3,
+   "seconds": 36.2,
    "trace": [
     "read_submission",
     "extract_fields",
@@ -256,7 +256,7 @@
     "FLAG_STATIC_CHANGE"
    ],
    "false_alarms": [],
-   "seconds": 27.9,
+   "seconds": 37.7,
    "trace": [
     "read_submission",
     "extract_fields",
