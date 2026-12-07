@@ -42,6 +42,10 @@ TBD: emails written after the fixes and not seen by the builder.
 See README "What it does not do". It is not a hydraulic model, not a fire-flow approval, and it never
 writes to GIS, CMMS or the official log without an engineer.
 
+## Planned improvements
+Spreadsheet column mapping; Excel (.xlsx) files; several flow hydrants in one spreadsheet test;
+duplicate detection across submissions; Outlook .msg files; map view. Details in the README.
+
 ## Where it breaks
 Informal wording, pressures without units, and outlets described in prose are the hardest inputs for a
 small local model. Every such case is either escalated or caught at review; none reaches the log unseen. Spreadsheets in a layout other than the crew export are escalated row by row until column mapping is added.
