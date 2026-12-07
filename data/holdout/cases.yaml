@@ -119,7 +119,7 @@ cases:
     file: holdout_03_email.eml
     note: >-
       Subject says the test was 12/1/26; the body says "today" and the email was sent 12/6/26.
-      Key uses the subject date (to be confirmed by Jon). Both of the operator's calculations check out:
+      Key uses the subject date; Jon confirmed either reading is acceptable to him (scored against 12/1). Both of the operator's calculations check out:
       pitot 40 on 2.5 in = 1,061 gpm; projection at 20 psi = 2,243 gpm.
     expected:
       residual_hydrant_id: HYD-1032
@@ -150,6 +150,25 @@ cases:
       reported_projected_flow_gpm: 2909
     expected_escalations: []
     expected_flags: [FLAG_FLOW_MISMATCH]
+
+  - case: holdout_05
+    file: holdout_05_form.pdf
+    note: >-
+      Clean typed form (replaces the removed file). No test date anywhere on the form, so the correct handling
+      is to escalate for a missing required field even though every reading is present and both of the
+      tester's calculations check out (1,061 gpm; 2,243 gpm at 20 psi). Tests that the model does not
+      invent a date.
+    expected:
+      residual_hydrant_id: HYD-1019
+      flow_hydrant_ids: [HYD-1004]
+      test_date: null
+      static_psi: 60
+      residual_psi: 50
+      outlets:
+        - {diameter_in: 2.5, pitot_psi: 40, coefficient: 0.9, reported_flow_gpm: 1061}
+      reported_projected_flow_gpm: 2243
+    expected_escalations: [ESC_MISSING_FIELD]
+    expected_flags: []
 
   - case: holdout_06
     file: holdout_06_crew.csv
