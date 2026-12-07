@@ -249,7 +249,23 @@ with tab_audit:
     if rows:
         df = pd.DataFrame(rows)
         runs = list(dict.fromkeys(df["run_id"][::-1]))
-        rid = st.selectbox("Run", runs)
+
+        def run_label(rid: str) -> str:
+            """File name, test hydrant, test date and time of the run, so a reviewer can find the test."""
+            r = df[df["run_id"] == rid]
+            start = r[r["step"] == "start"]
+            file = json.loads(start["input_json"].iloc[0]).get("file", "?") if len(start) else "?"
+            ext = r[r["step"] == "extract_fields"]
+            fields = json.loads(ext["output_json"].iloc[0]).get("fields", {}) if len(ext) else {}
+            hyd = fields.get("residual_hydrant_id") or "no hydrant ID"
+            date = fields.get("test_date") or "no date"
+            return f"{file} · {hyd} · test {date} · run {r['ts'].iloc[0][:16].replace('T', ' ')} UTC"
+
+        labels = {rid: run_label(rid) for rid in runs}
+        files = sorted({labels[r].split(" · ")[0] for r in runs})
+        pick = st.selectbox("Original submission", ["All files"] + files)
+        shown = [r for r in runs if pick == "All files" or labels[r].startswith(pick + " · ")]
+        rid = st.selectbox("Run (one per test)", shown, format_func=lambda r: labels[r])
         st.dataframe(df[df["run_id"] == rid][["ts", "actor", "step", "input_json", "output_json"]],
                      hide_index=True, width="stretch")
         st.download_button("Download full audit log (CSV)", df.to_csv(index=False), file_name="audit_log.csv")
