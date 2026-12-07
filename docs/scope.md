@@ -19,5 +19,5 @@
 | 10 | Sized for the calendar | One complete path built and tested. The November 4 and 25 milestones were missed; documented as a deviation. | |
 
 ## Out of scope
-Scanned or handwritten forms; hydraulic modeling; elevation correction; map view (designed for, not built);
+Scanned or handwritten forms; spreadsheets in layouts other than the crew export (escalated as missing data); hydraulic modeling; elevation correction; map view (designed for, not built);
 issuing fire-flow letters.

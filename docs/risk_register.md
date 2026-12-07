@@ -13,4 +13,5 @@
 | 9 | Model stops, loops, or Ollama is down | Medium | Low | Guard fallback finishes the standard plan; regex baseline extractor when no model | tests/test_agent_loop.py |
 | 10 | Duplicate submission logged twice | Medium | Low | SHA-256 de-duplication of sources | hydrant_agent/store.py::register_source |
 | 11 | Original submission altered after receipt | Low | Medium | Hash checked each time the original is shown | app.py show_original |
+| 12a | Spreadsheet in an unfamiliar layout | High | Medium | Fixed column map; unknown layout leaves required fields blank, so every row escalates (no wrong values logged). Planned: model-proposed, code-validated, engineer-confirmed column mapping | hold-out CSV case |
 | 12 | Slow on a CPU-only laptop | High | Low | `planned` mode uses the model only for extraction; timings reported by the evaluation | eval/results |

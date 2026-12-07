@@ -258,6 +258,7 @@ with tab_about:
     st.subheader("What this agent does not do")
     for x in report.DOES_NOT_DO + [
         "Does not read scanned or handwritten forms.",
+        "One spreadsheet layout: CSV files are read by code using the utility's crew-export column names. A spreadsheet with a different layout is escalated row by row as missing data. Mapping new layouts (model proposes the column map, code validates it, engineer confirms it once per sender) is the first planned improvement.",
         "Does not approve records, write to GIS or CMMS, or send anything. These limits are enforced in code "
         "(tests/test_boundaries.py).",
         "A small local model can misread unusual wording. Every record needs engineer approval.",

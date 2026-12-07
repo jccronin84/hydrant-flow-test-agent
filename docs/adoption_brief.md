@@ -29,4 +29,4 @@ writes to GIS, CMMS or the official log without an engineer.
 
 ## Where it breaks
 Informal wording, pressures without units, and outlets described in prose are the hardest inputs for a
-small local model. Every such case is either escalated or caught at review; none reaches the log unseen.
+small local model. Every such case is either escalated or caught at review; none reaches the log unseen. Spreadsheets in a layout other than the crew export are escalated row by row until column mapping is added.

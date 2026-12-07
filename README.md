@@ -103,6 +103,7 @@ submission -> read -> extract (LLM, schema + grounding check) -> GIS lookup -> e
 ## What it does not do
 
 * No scanned or handwritten forms.
+* One spreadsheet layout: CSV files are read by code using the utility's crew-export column names. A spreadsheet with a different layout is escalated row by row as missing data. Mapping new layouts (model proposes the column map, code validates it, engineer confirms it once per sender) is the first planned improvement.
 * Not a hydraulic model: it projects one test with the NFPA 291 0.54 exponent and ignores demand at the
   time of the test, tank levels, pump operation and future conditions.
 * No elevation correction between the residual and flow hydrants.
