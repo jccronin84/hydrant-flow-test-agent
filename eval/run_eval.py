@@ -82,10 +82,14 @@ def main() -> None:
         store.import_seed_history()
         agent = Agent(store, model=a.model, mode=a.mode, extractor=a.extractor)
         runs, timings = {}, {}
-        for file in sorted({c["file"] for c in cases}):
+        files = sorted({c["file"] for c in cases})
+        print(f"Running {label} on {len(files)} files...", flush=True)
+        for n, file in enumerate(files, 1):
+            print(f"  [{n}/{len(files)}] {file}", end=" ", flush=True)
             t0 = time.perf_counter()
             ctxs = agent.process_file(ROOT / "data" / "inbox" / file)
             per = (time.perf_counter() - t0) / max(len(ctxs), 1)
+            print(f"{time.perf_counter() - t0:.0f} s", flush=True)
             for ctx in ctxs:
                 key = (file, (ctx.fields.residual_hydrant_id if ctx.fields else None))
                 runs[key] = ctx
