@@ -111,8 +111,9 @@ In priority order, from gaps the evaluation found:
    CSV row is one test with one outlet.
 4. **Duplicate detection across submissions.** Recognize a test that arrives twice (for example, in an original email
    and again quoted in a reply) and link it to the earlier record instead of staging it again.
-5. **Outlook .msg files.** Convert to the same text the .eml reader produces.
-6. **Map view.** Show GIS hydrants on a map; select one to see its test history. Records are already keyed by GIS ID.
+5. **One escalation per unreadable file.** A spreadsheet the agent cannot read is escalated once, not once per row.
+6. **Outlook .msg files.** Convert to the same text the .eml reader produces.
+7. **Map view.** Show GIS hydrants on a map; select one to see its test history. Records are already keyed by GIS ID.
 
 ## What it does not do
 
