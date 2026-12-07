@@ -83,6 +83,32 @@ def extract_with_llm(text: str, model: str | None = None) -> tuple[list[FieldTes
     raise ValueError(f"Extraction failed validation twice: {last_err}")
 
 
+# "Flow at 20 psi was 1257 gpm", "available flow of 2,300 gpm at 20 psi": a projection, not a measured flow.
+PROJECTED_FLOW = re.compile(
+    r"(?:flow\s+at\s+\d+(?:\.\d+)?\s*(?:psi|gpm)?\s*(?:residual)?\s*(?:was|is|=|of|:)?\s*([\d,]+(?:\.\d+)?))"
+    r"|(?:(?:available|projected|fire)\s+flow\s*(?:was|is|=|of|:)?\s*([\d,]+(?:\.\d+)?))", re.I)
+
+
+def projected_flow_values(text: str) -> set[float]:
+    vals = set()
+    for m in PROJECTED_FLOW.finditer(text):
+        for g in m.groups():
+            if g:
+                vals.add(float(g.replace(",", "")))
+    return vals
+
+
+def drop_projected_as_measured(tests: list[FieldTest], text: str) -> list[str]:
+    """Clear any 'reported' outlet flow that is really a projected flow quoted in the text. Returns notes."""
+    proj, notes = projected_flow_values(text), []
+    for t in tests:
+        for o in t.outlets:
+            if o.reported_flow_gpm is not None and o.reported_flow_gpm in proj:
+                notes.append(f"{o.reported_flow_gpm:,.0f} gpm ignored as an outlet flow (stated as a projected flow)")
+                o.reported_flow_gpm = None
+    return notes
+
+
 SAME_HYDRANTS = re.compile(r"\bsame (?:test |flow |residual )?hydrants?\b", re.I)
 
 
