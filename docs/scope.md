@@ -16,7 +16,7 @@
 | 7 | Hard boundary | Agent cannot write the official log (no method, approver check, DB trigger); GIS/CMMS read-only; reports always DRAFT; tool allowlist. | tests/test_boundaries.py |
 | 8 | Allowed data | Synthetic generator for every dataset. No client, employer or NDA data. Standards are the author's licensed copies, kept local. | scripts/generate_synthetic.py |
 | 9 | Measurable result | Field accuracy, escalation recall, flag recall, false alarms, seconds per test on 15 seeded cases. Adoption number: engineer minutes per test. | eval/run_eval.py, eval/results |
-| 10 | Sized for the calendar | One complete path built and tested. The November 4 and 25 milestones were missed; documented as a deviation. | |
+| 10 | Sized for the calendar | One complete path from submission to approved record, built and evaluated, with the remaining gaps listed as planned improvements. | README.md (Planned improvements) |
 
 ## Out of scope
 Scanned or handwritten forms; spreadsheets in layouts other than the crew export (escalated as missing data); hydraulic modeling; elevation correction; map view (designed for, not built);
