@@ -93,14 +93,34 @@ def flow_pressure_curve(test_flow_gpm: float, static_psi: float, residual_psi: f
 
 @dataclass
 class OutletInput:
-    diameter_in: float
-    pitot_psi: float
+    diameter_in: float | None
+    pitot_psi: float | None
     coefficient: float = DEFAULT_OUTLET_COEFFICIENT
+    reported_flow_gpm: float | None = None
+
+    @property
+    def computable(self) -> bool:
+        return bool(self.diameter_in and self.pitot_psi)
+
+
+def outlet_flow_and_basis(o: OutletInput) -> tuple[float, str]:
+    """Computed flow when pitot and diameter are known; otherwise the tester's reported flow."""
+    if o.computable:
+        return outlet_flow_gpm(o.pitot_psi, o.diameter_in, o.coefficient), "computed"
+    if o.reported_flow_gpm and o.reported_flow_gpm > 0:
+        return float(o.reported_flow_gpm), "reported"
+    return 0.0, "none"
+
+
+def pct_difference(a: float, b: float) -> float:
+    """Percent difference of a from b."""
+    return (a - b) / b * 100.0 if b else 0.0
 
 
 @dataclass
 class TestResult:
     outlet_flows_gpm: list[float]
+    outlet_flow_basis: list[str]
     total_flow_gpm: float
     pressure_drop_psi: float
     pressure_drop_pct: float
@@ -113,11 +133,13 @@ class TestResult:
 
 def compute_test(static_psi: float, residual_psi: float, outlets: list[OutletInput]) -> TestResult:
     """Full calculation for one flow test. Every number in a report comes from here."""
-    flows = [outlet_flow_gpm(o.pitot_psi, o.diameter_in, o.coefficient) for o in outlets]
+    fb = [outlet_flow_and_basis(o) for o in outlets]
+    flows = [f for f, _ in fb]
     q = total_flow_gpm(flows)
     rating = rating_pressure_psi(static_psi)
     return TestResult(
         outlet_flows_gpm=flows,
+        outlet_flow_basis=[b for _, b in fb],
         total_flow_gpm=q,
         pressure_drop_psi=pressure_drop_psi(static_psi, residual_psi),
         pressure_drop_pct=pressure_drop_pct(static_psi, residual_psi),

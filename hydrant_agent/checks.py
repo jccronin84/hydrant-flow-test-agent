@@ -44,9 +44,10 @@ def pre_calc_checks(ft: FieldTest, gis_result: dict) -> list[dict]:
         missing.append("static pressure")
     if ft.residual_psi is None:
         missing.append("residual pressure")
-    good_outlets = [o for o in ft.outlets if o.diameter_in and o.pitot_psi]
-    if not good_outlets:
-        missing.append("outlet diameter and pitot pressure for at least one outlet")
+    computable = [o for o in ft.outlets if o.diameter_in and o.pitot_psi]
+    reported_only = [o for o in ft.outlets if not (o.diameter_in and o.pitot_psi) and o.reported_flow_gpm]
+    if not computable and not reported_only:
+        missing.append("a flow for at least one outlet (pitot pressure and outlet size, or the flow in gpm)")
     if not ft.test_date:
         missing.append("test date")
     if missing:
@@ -62,6 +63,15 @@ def pre_calc_checks(ft: FieldTest, gis_result: dict) -> list[dict]:
                       f"{', '.join(str(o.pitot_psi) for o in ft.outlets)}) are not plausible as psi"
                       f"{' (stated units: ' + ft.pressure_units + ')' if units and units != 'psi' else ''}. "
                       "Confirm the units with the tester."))
+
+    if reported_only:
+        gaps = sorted({g for o in reported_only for g, v in (("pitot pressure", o.pitot_psi),
+                                                              ("outlet size", o.diameter_in)) if not v})
+        out.append(_f("FLAG_REPORTED_FLOW", "flag", "UTIL-REPORTED-FLOW",
+                      f"Flow for {len(reported_only)} outlet(s) is taken as reported by the tester "
+                      f"({', '.join(f'{o.reported_flow_gpm:,.0f} gpm' for o in reported_only)}); "
+                      f"{' and '.join(gaps)} not provided, so the flow cannot be checked in code. "
+                      "Common when the flow is read off the gauge face."))
 
     if ft.static_psi is not None and ft.residual_psi is not None and ft.residual_psi >= ft.static_psi:
         out.append(_f("ESC_RESIDUAL_GE_STATIC", "escalate", "NFPA291-PROJECTION",
@@ -106,7 +116,21 @@ def post_calc_checks(ft: FieldTest, result: calcs.TestResult, hydrant: dict, pri
         out.append(_f("INFO_HISTORY", "info", "M32-FIELD-TEST-USE",
                       "No earlier approved test is on file for this hydrant."))
 
-    if any(o.coefficient is None for o in ft.outlets):
+    tol = float(registry.value("UTIL-FLOW-CROSSCHECK"))
+    for i, (o, q, basis) in enumerate(zip(ft.outlets, result.outlet_flows_gpm, result.outlet_flow_basis), 1):
+        if basis == "computed" and o.reported_flow_gpm:
+            diff = calcs.pct_difference(q, o.reported_flow_gpm)
+            if abs(diff) > tol:
+                out.append(_f("FLAG_FLOW_MISMATCH", "flag", "UTIL-FLOW-CROSSCHECK",
+                              f"Outlet {i}: computed flow {q:,.0f} gpm differs from the reported "
+                              f"{o.reported_flow_gpm:,.0f} gpm by {diff:+.1f}% (more than {tol:g}%). Check the "
+                              "outlet size, coefficient, or gauge reading."))
+            else:
+                out.append(_f("INFO_FLOW_CROSSCHECK", "info", "UTIL-FLOW-CROSSCHECK",
+                              f"Outlet {i}: computed flow {q:,.0f} gpm agrees with the reported "
+                              f"{o.reported_flow_gpm:,.0f} gpm ({diff:+.1f}%)."))
+
+    if any(o.coefficient is None and o.diameter_in and o.pitot_psi for o in ft.outlets):
         out.append(_f("INFO_DEFAULT_COEF", "info", "M17-OUTLET-COEFFICIENT",
                       f"Outlet coefficient was not stated for every outlet; {calcs.DEFAULT_OUTLET_COEFFICIENT} "
                       "(smooth, rounded) was used."))

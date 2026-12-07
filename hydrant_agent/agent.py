@@ -240,6 +240,7 @@ class Agent:
         else:
             try:
                 tests, meta = extract.extract_with_llm(ctx.text, model=self.model)
+                tests = extract.resolve_context_ids(tests, ctx.text)
                 ctx.fields, ctx.extra_tests = tests[0], tests[1:]
                 ctx.tests_in_submission = len(tests)
                 ctx.extraction_meta = meta | {"method": "llm" + (f" (test 1 of {len(tests)})" if len(tests) > 1 else "")}
@@ -292,8 +293,9 @@ class Agent:
 
     def _t_compute_flow(self, ctx: RunContext) -> dict:
         f = ctx.fields
-        outlets = [calcs.OutletInput(o.diameter_in, o.pitot_psi, o.coefficient or calcs.DEFAULT_OUTLET_COEFFICIENT)
-                   for o in f.outlets if o.diameter_in and o.pitot_psi]
+        outlets = [calcs.OutletInput(o.diameter_in, o.pitot_psi, o.coefficient or calcs.DEFAULT_OUTLET_COEFFICIENT,
+                                     o.reported_flow_gpm)
+                   for o in f.outlets if (o.diameter_in and o.pitot_psi) or o.reported_flow_gpm]
         ctx.result = calcs.compute_test(f.static_psi, f.residual_psi, outlets)
         return {"result": ctx.result.as_dict(), "computed_by": "hydrant_agent/calcs.py"}
 

@@ -17,6 +17,14 @@ class Outlet(BaseModel):
     diameter_in: float | None = None
     pitot_psi: float | None = None
     coefficient: float | None = None
+    reported_flow_gpm: float | None = None   # flow the tester wrote down, e.g. read off a flow-scale gauge face
+
+    @field_validator("reported_flow_gpm", mode="before")
+    @classmethod
+    def _flow(cls, v):
+        if isinstance(v, str):
+            v = v.replace(",", "").lower().replace("gpm", "").strip() or None
+        return v
 
 
 class FieldTest(BaseModel):

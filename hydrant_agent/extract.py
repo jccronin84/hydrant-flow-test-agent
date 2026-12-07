@@ -34,7 +34,10 @@ If a value is not in the text, use null. Return only JSON with this shape:
   "static_psi": number|null,
   "residual_psi": number|null,
   "pressure_units": "psi"|string|null,   // "psi" if stated or the report says all psi; null if no units appear
-  "outlets": [{"diameter_in": number|null, "pitot_psi": number|null, "coefficient": number|null}],
+  "outlets": [{"diameter_in": number|null, "pitot_psi": number|null, "coefficient": number|null,
+               "reported_flow_gpm": number|null}],   // flow in gpm WRITTEN for this outlet, e.g.
+                                                       // "Pitot 20 = 750 GPM" or "flowed 1,050 gpm". Never a
+                                                       // projected or "available" flow; never calculated.
   "notes": string|null                   // problems the tester mentions, e.g. a missed reading
  }
 ]}
@@ -80,6 +83,41 @@ def extract_with_llm(text: str, model: str | None = None) -> tuple[list[FieldTes
     raise ValueError(f"Extraction failed validation twice: {last_err}")
 
 
+SAME_HYDRANTS = re.compile(r"\bsame (?:test |flow |residual )?hydrants?\b", re.I)
+
+
+def resolve_context_ids(tests: list[FieldTest], text: str) -> list[FieldTest]:
+    """Decide in code which tests took their hydrant IDs from another message in the thread.
+
+    The model's own yes/no on this proved inconsistent, so it is ignored. Rules (tests are most recent first):
+      * Only a submission with more than one test can carry an ID from one message to another.
+      * If an older test has no residual ID, the thread says "same hydrant(s)", and exactly one newer test
+        names a residual ID, the older test takes that ID (and the newer test's flow IDs if it has none).
+      * A test is marked ID-from-context when an older test shares its residual ID with a newer one; the
+        most recent test with that ID is where the ID was stated.
+    """
+    for t in tests:
+        t.hydrant_id_from_context = False
+    if len(tests) < 2:
+        return tests
+    named = [t for t in tests if t.residual_hydrant_id]
+    if SAME_HYDRANTS.search(text) and len({t.residual_hydrant_id for t in named}) == 1:
+        src = named[0]
+        for t in tests:
+            if not t.residual_hydrant_id and (t.test_date or "") < (src.test_date or ""):
+                t.residual_hydrant_id = src.residual_hydrant_id
+                if not t.flow_hydrant_ids:
+                    t.flow_hydrant_ids = list(src.flow_hydrant_ids)
+    seen: set[str] = set()
+    for t in tests:  # most recent first: the first test with an ID is where it was stated
+        rid = t.residual_hydrant_id
+        if rid and rid in seen:
+            t.hydrant_id_from_context = True
+        elif rid:
+            seen.add(rid)
+    return tests
+
+
 # ---------------------------------------------------------------- baseline (no model)
 _NUM = r"(\d+(?:\.\d+)?)"
 
@@ -120,6 +158,7 @@ def extract_with_rules(text: str) -> FieldTest:
 # ---------------------------------------------------------------- grounding check
 def _numbers_in(text: str) -> set[float]:
     vals = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", text)}
+    vals |= {float(x.replace(",", "")) for x in re.findall(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", text)}
     # common fractional sizes written as 4-1/2 or 2-1/2
     for whole, num, den in re.findall(r"(\d+)-(\d)/(\d)", text):
         vals.add(int(whole) + int(num) / int(den))
@@ -136,7 +175,7 @@ def ungrounded_values(ft: FieldTest, text: str) -> list[str]:
         if v is not None and v not in nums:
             bad.append(f"{name}={v:g}")
     for i, o in enumerate(ft.outlets, 1):
-        for name in ("diameter_in", "pitot_psi"):
+        for name in ("diameter_in", "pitot_psi", "reported_flow_gpm"):
             v = getattr(o, name)
             if v is not None and v not in nums:
                 bad.append(f"outlet {i} {name}={v:g}")

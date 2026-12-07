@@ -122,3 +122,41 @@ def test_eml_is_decoded_to_plain_text():
     t = read_text(INBOX.parent / "holdout" / "holdout_02b_reply_retest_complete.eml")
     assert "Pitot - 20 = 750GPM" in t and "=3D" not in t and "<div" not in t
     assert t.count("Static 47") == 1   # the HTML copy is not added on top of the text
+
+
+def test_reported_flow_is_flagged_not_escalated(store, monkeypatch):
+    reply = json.dumps({"tests": [{"residual_hydrant_id": "HYD-1017", "flow_hydrant_ids": ["HYD-1018"],
+                                   "test_date": "2026-04-01", "static_psi": 46, "residual_psi": 36,
+                                   "outlets": [{"pitot_psi": 20, "reported_flow_gpm": "750GPM"}]}]})
+    monkeypatch.setattr(extract.llm, "chat", lambda *a, **k: (SimpleNamespace(content=reply, tool_calls=None), 0.01))
+    src = INBOX.parent / "holdout" / "holdout_02b_reply_retest_complete.eml"
+    ctx = Agent(store, mode="planned", extractor="llm").process_file(src)[0]
+    codes = {f["code"]: f["level"] for f in ctx.findings}
+    assert not ctx.escalated and codes.get("FLAG_REPORTED_FLOW") == "flag"
+    assert ctx.result.outlet_flow_basis == ["reported"] and ctx.result.total_flow_gpm == 750
+
+
+def test_flow_mismatch_is_flagged(store, monkeypatch):
+    reply = json.dumps({"tests": [{"residual_hydrant_id": "HYD-1017", "flow_hydrant_ids": ["HYD-1018"],
+                                   "test_date": "2026-04-01", "static_psi": 46, "residual_psi": 36,
+                                   "outlets": [{"diameter_in": 2.5, "pitot_psi": 20, "reported_flow_gpm": 1257}]}]})
+    monkeypatch.setattr(extract.llm, "chat", lambda *a, **k: (SimpleNamespace(content=reply, tool_calls=None), 0.01))
+    src = INBOX.parent / "holdout" / "holdout_02b_reply_retest_complete.eml"
+    ctx = Agent(store, mode="planned", extractor="llm").process_file(src)[0]
+    assert "FLAG_FLOW_MISMATCH" in {f["code"] for f in ctx.findings}
+
+
+def test_context_ids_decided_in_code():
+    from hydrant_agent.schema import FieldTest
+    text = "We used the same hydrants as before. The pressure hydrant ID 01234 ..."
+    new = FieldTest(residual_hydrant_id="01234", flow_hydrant_ids=["56789"], test_date="2026-04-01",
+                    hydrant_id_from_context=True)            # the model's wrong 'true' is ignored
+    old = FieldTest(residual_hydrant_id=None, test_date="2026-01-02")
+    new_, old_ = extract.resolve_context_ids([new, old], text)
+    assert not new_.hydrant_id_from_context
+    assert old_.residual_hydrant_id == "01234" and old_.flow_hydrant_ids == ["56789"] and old_.hydrant_id_from_context
+    single = FieldTest(residual_hydrant_id="H-27", hydrant_id_from_context=True)
+    assert not extract.resolve_context_ids([single], "old tag H-27")[0].hydrant_id_from_context
+    no_phrase = FieldTest(residual_hydrant_id=None, test_date="2026-01-02")
+    assert extract.resolve_context_ids([FieldTest(residual_hydrant_id="HYD-1017", test_date="2026-04-01"),
+                                        no_phrase], "different hydrant")[1].residual_hydrant_id is None

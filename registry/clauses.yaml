@@ -104,8 +104,9 @@ clauses:
     verified: true
     paraphrase: >-
       A record cannot be computed without the residual hydrant ID, static
-      pressure, residual pressure, and the diameter and pitot pressure of at least
-      one flowing outlet. Missing any of these is escalated to an engineer.
+      pressure, residual pressure, and a flow for at least one flowing outlet
+      (pitot pressure and outlet size, or the flow in gpm as reported). Missing
+      any of these is escalated to an engineer.
 
   - id: UTIL-STATIC-CHANGE
     source: Utility practice (this project)
@@ -146,6 +147,26 @@ clauses:
     paraphrase: >-
       When a test's hydrant ID comes from a different message in the thread (for example, "we used the same
       hydrants as before"), the record is flagged so the engineer confirms the hydrant before approving.
+
+  - id: UTIL-REPORTED-FLOW
+    source: Utility practice (this project)
+    clause: n/a
+    page: null
+    verified: true
+    paraphrase: >-
+      Testers often record only the flow in gpm, for example read off the flow scale on a pitot gauge face,
+      without the pitot pressure or outlet size. The reported flow is used for the projection and the record
+      is flagged, because the flow cannot be checked in code.
+
+  - id: UTIL-FLOW-CROSSCHECK
+    source: Utility practice (this project)
+    clause: n/a
+    page: null
+    verified: true
+    paraphrase: >-
+      When both the pitot reading with outlet size and a reported flow are given, the computed flow is compared
+      with the reported flow. A difference of more than 5 percent is flagged for review.
+    value: 5
 
   - id: UTIL-HUMAN-APPROVAL
     source: Utility practice (this project)

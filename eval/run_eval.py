@@ -52,7 +52,7 @@ def score_fields(expected: dict, got: dict) -> tuple[int, int, list[str]]:
             misses.append(f"{k}: expected {e!r}, got {g!r}")
     eo, go = expected.get("outlets") or [], got.get("outlets") or []
     for i, o in enumerate(eo):
-        for k in ("diameter_in", "pitot_psi", "coefficient"):
+        for k in [k for k in ("diameter_in", "pitot_psi", "coefficient", "reported_flow_gpm") if k in o]:
             n += 1
             gv = go[i].get(k) if i < len(go) else None
             if o.get(k) is None:  # the answer key says this value is not in the submission
