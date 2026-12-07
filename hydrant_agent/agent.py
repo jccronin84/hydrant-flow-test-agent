@@ -292,8 +292,9 @@ class Agent:
 
     def _t_compute_flow(self, ctx: RunContext) -> dict:
         f = ctx.fields
-        outlets = [calcs.OutletInput(o.diameter_in, o.pitot_psi, o.coefficient or calcs.DEFAULT_OUTLET_COEFFICIENT)
-                   for o in f.outlets if o.diameter_in and o.pitot_psi]
+        outlets = [calcs.OutletInput(o.diameter_in, o.pitot_psi, o.coefficient or calcs.DEFAULT_OUTLET_COEFFICIENT,
+                                     o.reported_flow_gpm)
+                   for o in f.outlets if (o.diameter_in and o.pitot_psi) or o.reported_flow_gpm]
         ctx.result = calcs.compute_test(f.static_psi, f.residual_psi, outlets)
         return {"result": ctx.result.as_dict(), "computed_by": "hydrant_agent/calcs.py"}
 

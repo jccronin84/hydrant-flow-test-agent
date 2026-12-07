@@ -61,3 +61,15 @@ def test_change_from_prior():
     )
     assert ch["static_change_psi"] == -12
     assert ch["flow_at_rating_change_pct"] == pytest.approx(-10.0)
+
+
+def test_reported_flow_used_when_pitot_or_size_missing():
+    res = calcs.compute_test(46, 36, [calcs.OutletInput(None, 20, 0.9, reported_flow_gpm=750)])
+    assert res.outlet_flow_basis == ["reported"] and res.total_flow_gpm == 750
+    assert res.flow_at_rating_gpm == pytest.approx(750 * (26 / 10) ** 0.54)
+
+
+def test_computed_flow_preferred_when_both_given():
+    res = calcs.compute_test(46, 36, [calcs.OutletInput(2.5, 20, 0.9, reported_flow_gpm=750)])
+    assert res.outlet_flow_basis == ["computed"]
+    assert calcs.pct_difference(res.outlet_flows_gpm[0], 750) == pytest.approx(0.05, abs=0.01)

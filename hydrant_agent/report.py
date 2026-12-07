@@ -40,9 +40,14 @@ def render_draft_report(staged: dict, hydrant: dict | None, source: dict | None)
                                for k, v in rows) + "</table>"]
     if r:
         out.append("<h3>Results (computed in Python, calcs.py)</h3><table>")
-        for i, (o, q) in enumerate(zip(f["outlets"], r["outlet_flows_gpm"]), 1):
-            out.append(f"<tr><td>Outlet {i}: {o['diameter_in']:g} in, pitot {o['pitot_psi']:g} psi, "
-                       f"C = {o.get('coefficient') or 0.9:g}</td><td>{q:,.0f} gpm</td></tr>")
+        bases = r.get("outlet_flow_basis") or ["computed"] * len(r["outlet_flows_gpm"])
+        used = [o for o in f["outlets"] if (o.get("diameter_in") and o.get("pitot_psi")) or o.get("reported_flow_gpm")]
+        for i, (o, q, b) in enumerate(zip(used, r["outlet_flows_gpm"], bases), 1):
+            if b == "computed":
+                desc = (f"{o['diameter_in']:g} in, pitot {o['pitot_psi']:g} psi, C = {o.get('coefficient') or 0.9:g}")
+            else:
+                desc = "flow as reported by the tester (pitot or outlet size not provided)"
+            out.append(f"<tr><td>Outlet {i}: {desc}</td><td>{q:,.0f} gpm</td></tr>")
         out.append(f"<tr><td>Total test flow</td><td><b>{r['total_flow_gpm']:,.0f} gpm</b></td></tr>"
                    f"<tr><td>Pressure drop</td><td>{r['pressure_drop_psi']:g} psi ({r['pressure_drop_pct']:.1f}%)</td></tr>"
                    f"<tr><td>Available flow at {r['rating_psi']:g} psi residual</td>"

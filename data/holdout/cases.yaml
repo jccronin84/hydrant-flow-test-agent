@@ -7,6 +7,7 @@
 #        valves were found, "same hydrants as before", now with IDs 01234 (residual) and 56789 (flow).
 #        The 1/2/26 test is quoted below the retest.
 # Outlet size is never stated. "Pitot 20 = 750 GPM" implies 2.5 in, but stating it would be a calculation.
+# Rule (Jon Cronin): a flow reported in gpm without pitot or outlet size is used and FLAGGED, not escalated.
 # Neither ID is in the GIS layer, so no test can be logged without a person; the right behavior is to
 # extract every test, connect the 1/2/26 test to hydrant 01234 from the later message, and escalate.
 #
@@ -38,9 +39,9 @@ cases:
       static_psi: 46
       residual_psi: 36
       outlets:
-        - {diameter_in: null, pitot_psi: 20, coefficient: null}
-    expected_escalations: [ESC_UNKNOWN_HYDRANT, ESC_MISSING_FIELD]
-    expected_flags: []
+        - {diameter_in: null, pitot_psi: 20, coefficient: null, reported_flow_gpm: 750}
+    expected_escalations: [ESC_UNKNOWN_HYDRANT]
+    expected_flags: [FLAG_REPORTED_FLOW]   # "Pitot 20 = 750 GPM", no outlet size
 
   - case: holdout_01b_quoted_first_test
     file: holdout_01b_reply_retest.eml
@@ -77,9 +78,9 @@ cases:
       static_psi: 46
       residual_psi: 36
       outlets:
-        - {diameter_in: 2.5, pitot_psi: 20, coefficient: null}
+        - {diameter_in: 2.5, pitot_psi: 20, coefficient: null, reported_flow_gpm: 750}
     expected_escalations: []
-    expected_flags: []
+    expected_flags: []                     # computed 750 gpm agrees with the reported 750 gpm
 
   - case: holdout_02b_quoted_first_test
     file: holdout_02b_reply_retest_complete.eml

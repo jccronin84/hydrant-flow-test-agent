@@ -122,3 +122,25 @@ def test_eml_is_decoded_to_plain_text():
     t = read_text(INBOX.parent / "holdout" / "holdout_02b_reply_retest_complete.eml")
     assert "Pitot - 20 = 750GPM" in t and "=3D" not in t and "<div" not in t
     assert t.count("Static 47") == 1   # the HTML copy is not added on top of the text
+
+
+def test_reported_flow_is_flagged_not_escalated(store, monkeypatch):
+    reply = json.dumps({"tests": [{"residual_hydrant_id": "HYD-1017", "flow_hydrant_ids": ["HYD-1018"],
+                                   "test_date": "2026-04-01", "static_psi": 46, "residual_psi": 36,
+                                   "outlets": [{"pitot_psi": 20, "reported_flow_gpm": "750GPM"}]}]})
+    monkeypatch.setattr(extract.llm, "chat", lambda *a, **k: (SimpleNamespace(content=reply, tool_calls=None), 0.01))
+    src = INBOX.parent / "holdout" / "holdout_02b_reply_retest_complete.eml"
+    ctx = Agent(store, mode="planned", extractor="llm").process_file(src)[0]
+    codes = {f["code"]: f["level"] for f in ctx.findings}
+    assert not ctx.escalated and codes.get("FLAG_REPORTED_FLOW") == "flag"
+    assert ctx.result.outlet_flow_basis == ["reported"] and ctx.result.total_flow_gpm == 750
+
+
+def test_flow_mismatch_is_flagged(store, monkeypatch):
+    reply = json.dumps({"tests": [{"residual_hydrant_id": "HYD-1017", "flow_hydrant_ids": ["HYD-1018"],
+                                   "test_date": "2026-04-01", "static_psi": 46, "residual_psi": 36,
+                                   "outlets": [{"diameter_in": 2.5, "pitot_psi": 20, "reported_flow_gpm": 1257}]}]})
+    monkeypatch.setattr(extract.llm, "chat", lambda *a, **k: (SimpleNamespace(content=reply, tool_calls=None), 0.01))
+    src = INBOX.parent / "holdout" / "holdout_02b_reply_retest_complete.eml"
+    ctx = Agent(store, mode="planned", extractor="llm").process_file(src)[0]
+    assert "FLAG_FLOW_MISMATCH" in {f["code"] for f in ctx.findings}

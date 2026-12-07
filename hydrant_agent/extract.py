@@ -34,7 +34,10 @@ If a value is not in the text, use null. Return only JSON with this shape:
   "static_psi": number|null,
   "residual_psi": number|null,
   "pressure_units": "psi"|string|null,   // "psi" if stated or the report says all psi; null if no units appear
-  "outlets": [{"diameter_in": number|null, "pitot_psi": number|null, "coefficient": number|null}],
+  "outlets": [{"diameter_in": number|null, "pitot_psi": number|null, "coefficient": number|null,
+               "reported_flow_gpm": number|null}],   // flow in gpm WRITTEN for this outlet, e.g.
+                                                       // "Pitot 20 = 750 GPM" or "flowed 1,050 gpm". Never a
+                                                       // projected or "available" flow; never calculated.
   "notes": string|null                   // problems the tester mentions, e.g. a missed reading
  }
 ]}
@@ -120,6 +123,7 @@ def extract_with_rules(text: str) -> FieldTest:
 # ---------------------------------------------------------------- grounding check
 def _numbers_in(text: str) -> set[float]:
     vals = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", text)}
+    vals |= {float(x.replace(",", "")) for x in re.findall(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", text)}
     # common fractional sizes written as 4-1/2 or 2-1/2
     for whole, num, den in re.findall(r"(\d+)-(\d)/(\d)", text):
         vals.add(int(whole) + int(num) / int(den))
@@ -136,7 +140,7 @@ def ungrounded_values(ft: FieldTest, text: str) -> list[str]:
         if v is not None and v not in nums:
             bad.append(f"{name}={v:g}")
     for i, o in enumerate(ft.outlets, 1):
-        for name in ("diameter_in", "pitot_psi"):
+        for name in ("diameter_in", "pitot_psi", "reported_flow_gpm"):
             v = getattr(o, name)
             if v is not None and v not in nums:
                 bad.append(f"outlet {i} {name}={v:g}")
