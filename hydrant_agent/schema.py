@@ -7,6 +7,12 @@ import re
 from pydantic import BaseModel, Field, field_validator
 
 
+def looks_like_hydrant_id(value) -> bool:
+    """An ID code (HYD-1017, H-27, 01234, FH 552A), not a location or description such as 'Elm St and 3rd'."""
+    v = str(value).strip()
+    return bool(re.fullmatch(r"[A-Za-z]{0,5}[- ]?\d{1,7}[A-Za-z]?", v))
+
+
 class Outlet(BaseModel):
     diameter_in: float | None = None
     pitot_psi: float | None = None
@@ -49,5 +55,10 @@ class FieldTest(BaseModel):
         if v is None:
             return []
         if isinstance(v, str):
-            return [s.strip() for s in re.split(r"[;,]", v) if s.strip()]
-        return v
+            v = [s.strip() for s in re.split(r"[;,]", v) if s.strip()]
+        return [x for x in v if looks_like_hydrant_id(x)]   # drop street locations and descriptions
+
+    @field_validator("residual_hydrant_id", mode="before")
+    @classmethod
+    def _rid(cls, v):
+        return v if v is None or looks_like_hydrant_id(v) else None
