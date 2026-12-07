@@ -40,6 +40,7 @@ cases:
       residual_psi: 36
       outlets:
         - {diameter_in: null, pitot_psi: 20, coefficient: null, reported_flow_gpm: 750}
+      reported_projected_flow_gpm: 1257     # "Flow at 20 GPM was 1257GPM" (20 psi meant)
     expected_escalations: [ESC_UNKNOWN_HYDRANT]
     expected_flags: [FLAG_REPORTED_FLOW]   # "Pitot 20 = 750 GPM", no outlet size
 
@@ -79,8 +80,9 @@ cases:
       residual_psi: 36
       outlets:
         - {diameter_in: 2.5, pitot_psi: 20, coefficient: null, reported_flow_gpm: 750}
+      reported_projected_flow_gpm: 1257     # the chief's projection; computed here: 1,257 gpm (agrees)
     expected_escalations: []
-    expected_flags: []                     # computed 750 gpm agrees with the reported 750 gpm
+    expected_flags: []                     # both of the chief's calculations agree with calcs.py
 
   - case: holdout_02b_quoted_first_test
     file: holdout_02b_reply_retest_complete.eml

@@ -38,6 +38,10 @@ If a value is not in the text, use null. Return only JSON with this shape:
                "reported_flow_gpm": number|null}],   // flow in gpm WRITTEN for this outlet, e.g.
                                                        // "Pitot 20 = 750 GPM" or "flowed 1,050 gpm". Never a
                                                        // projected or "available" flow; never calculated.
+  "reported_projected_flow_gpm": number|null, // a PROJECTED or available flow the tester states for this test,
+                                          // e.g. "Flow at 20 psi was 1257 gpm" -> 1257. Not an outlet flow.
+  "reported_projected_at_psi": number|null,   // the residual pressure that projection is for (20 in that
+                                          // example; testers sometimes write "20 GPM" when they mean 20 psi)
   "notes": string|null                   // problems the tester mentions, e.g. a missed reading
  }
 ]}
@@ -81,6 +85,32 @@ def extract_with_llm(text: str, model: str | None = None) -> tuple[list[FieldTes
             messages += [{"role": "assistant", "content": msg.content or ""},
                          {"role": "user", "content": f"That JSON was invalid: {last_err}. Return corrected JSON only."}]
     raise ValueError(f"Extraction failed validation twice: {last_err}")
+
+
+# "Flow at 20 psi was 1257 gpm", "available flow of 2,300 gpm at 20 psi": a projection, not a measured flow.
+PROJECTED_FLOW = re.compile(
+    r"(?:flow\s+at\s+\d+(?:\.\d+)?\s*(?:psi|gpm)?\s*(?:residual)?\s*(?:was|is|=|of|:)?\s*([\d,]+(?:\.\d+)?))"
+    r"|(?:(?:available|projected|fire)\s+flow\s*(?:was|is|=|of|:)?\s*([\d,]+(?:\.\d+)?))", re.I)
+
+
+def projected_flow_values(text: str) -> set[float]:
+    vals = set()
+    for m in PROJECTED_FLOW.finditer(text):
+        for g in m.groups():
+            if g:
+                vals.add(float(g.replace(",", "")))
+    return vals
+
+
+def drop_projected_as_measured(tests: list[FieldTest], text: str) -> list[str]:
+    """Clear any 'reported' outlet flow that is really a projected flow quoted in the text. Returns notes."""
+    proj, notes = projected_flow_values(text), []
+    for t in tests:
+        for o in t.outlets:
+            if o.reported_flow_gpm is not None and o.reported_flow_gpm in proj:
+                notes.append(f"{o.reported_flow_gpm:,.0f} gpm ignored as an outlet flow (stated as a projected flow)")
+                o.reported_flow_gpm = None
+    return notes
 
 
 SAME_HYDRANTS = re.compile(r"\bsame (?:test |flow |residual )?hydrants?\b", re.I)
@@ -179,6 +209,9 @@ def ungrounded_values(ft: FieldTest, text: str) -> list[str]:
             v = getattr(o, name)
             if v is not None and v not in nums:
                 bad.append(f"outlet {i} {name}={v:g}")
+    v = ft.reported_projected_flow_gpm
+    if v is not None and v not in nums:
+        bad.append(f"reported_projected_flow_gpm={v:g}")
     if ft.residual_hydrant_id and ft.residual_hydrant_id.upper() not in up:
         bad.append(f"residual_hydrant_id={ft.residual_hydrant_id}")
     return bad

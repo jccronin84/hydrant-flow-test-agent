@@ -137,11 +137,12 @@ def test_reported_flow_is_flagged_not_escalated(store, monkeypatch):
 
 
 def test_flow_mismatch_is_flagged(store, monkeypatch):
-    reply = json.dumps({"tests": [{"residual_hydrant_id": "HYD-1017", "flow_hydrant_ids": ["HYD-1018"],
-                                   "test_date": "2026-04-01", "static_psi": 46, "residual_psi": 36,
-                                   "outlets": [{"diameter_in": 2.5, "pitot_psi": 20, "reported_flow_gpm": 1257}]}]})
+    # a reported flow that appears in the text (as 61) but disagrees with pitot 14 on a 2.5-in outlet
+    reply = json.dumps({"tests": [{"residual_hydrant_id": "HYD-1003", "flow_hydrant_ids": ["HYD-1004"],
+                                   "test_date": "2026-04-14", "static_psi": 78, "residual_psi": 61,
+                                   "outlets": [{"diameter_in": 2.5, "pitot_psi": 14, "reported_flow_gpm": 61}]}]})
     monkeypatch.setattr(extract.llm, "chat", lambda *a, **k: (SimpleNamespace(content=reply, tool_calls=None), 0.01))
-    src = INBOX.parent / "holdout" / "holdout_02b_reply_retest_complete.eml"
+    src = INBOX / "email_01_fire_dept.txt"
     ctx = Agent(store, mode="planned", extractor="llm").process_file(src)[0]
     assert "FLAG_FLOW_MISMATCH" in {f["code"] for f in ctx.findings}
 
@@ -160,3 +161,30 @@ def test_context_ids_decided_in_code():
     no_phrase = FieldTest(residual_hydrant_id=None, test_date="2026-01-02")
     assert extract.resolve_context_ids([FieldTest(residual_hydrant_id="HYD-1017", test_date="2026-04-01"),
                                         no_phrase], "different hydrant")[1].residual_hydrant_id is None
+
+
+def test_projected_flow_is_not_used_as_measured_flow():
+    from hydrant_agent.schema import FieldTest, Outlet
+    text = "Pitot - 20 = 750GPM\nOutlet - 2.5\nFlow at 20 GPM was 1257GPM\n...\nStatic 47\nPitot 20\nOutlet 2.5"
+    jan = FieldTest(test_date="2026-01-02", outlets=[Outlet(diameter_in=2.5, pitot_psi=20, reported_flow_gpm=1257)])
+    apr = FieldTest(test_date="2026-04-01", outlets=[Outlet(diameter_in=2.5, pitot_psi=20, reported_flow_gpm=750)])
+    notes = extract.drop_projected_as_measured([apr, jan], text)
+    assert jan.outlets[0].reported_flow_gpm is None and apr.outlets[0].reported_flow_gpm == 750 and notes
+    assert extract.projected_flow_values("available flow of 2,300 gpm at 20 psi") == {2300.0}
+
+
+@pytest.mark.parametrize("chief_says,flag", [(1257, False), (1500, True)])
+def test_testers_projection_is_checked(store, monkeypatch, tmp_path, chief_says, flag):
+    text = f"Test hydrant HYD-1017, flow hydrant HYD-1018, 4/1/26. Static 46 psi, residual 36. Pitot 20, outlet 2.5. " \
+           f"Flow at 20 psi was {chief_says} gpm."
+    src = tmp_path / "chief.txt"
+    src.write_text(text)
+    reply = json.dumps({"tests": [{"residual_hydrant_id": "HYD-1017", "flow_hydrant_ids": ["HYD-1018"],
+                                   "test_date": "2026-04-01", "static_psi": 46, "residual_psi": 36,
+                                   "reported_projected_flow_gpm": chief_says, "reported_projected_at_psi": 20,
+                                   "outlets": [{"diameter_in": 2.5, "pitot_psi": 20}]}]})
+    monkeypatch.setattr(extract.llm, "chat", lambda *a, **k: (SimpleNamespace(content=reply, tool_calls=None), 0.01))
+    ctx = Agent(store, mode="planned", extractor="llm").process_file(src)[0]
+    codes = {f["code"] for f in ctx.findings}
+    assert ("FLAG_PROJECTION_MISMATCH" in codes) is flag
+    assert ("INFO_PROJECTION_CROSSCHECK" in codes) is (not flag)
