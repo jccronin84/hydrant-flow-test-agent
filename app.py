@@ -50,7 +50,7 @@ with st.sidebar:
     model = st.text_input("Local model", value=llm.MODEL)
     online = llm.available(model)
     st.caption(f"Ollama at {llm.BASE_URL}: " + ("connected" if online else "**not reachable**"))
-    mode = st.radio("Agent mode", ["agentic", "planned"], horizontal=True,
+    mode = st.radio("Agent mode", ["planned", "agentic"], horizontal=True,
                     help="agentic: the model chooses each tool and the guard enforces order. "
                          "planned: the standard plan runs in code and the model only extracts fields (faster).")
     extractor = "llm" if online else "rules"

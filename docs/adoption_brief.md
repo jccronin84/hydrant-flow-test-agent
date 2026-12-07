@@ -20,7 +20,7 @@ opens the original, and approves: target about **5 minutes** per test.
 |---|---|---|---|---|---|
 | No model (regex baseline) | 85.7% | 80% | 100% | 4 | <1 |
 | qwen2.5:7b, planned | 100% | 100% (6 of 6) | 100% (7 of 7) | 0 | 20 (about 23 for an email or PDF) |
-| qwen2.5:7b, agentic | TBD | TBD | TBD | TBD | TBD |
+| qwen2.5:7b, agentic | 100% | 100% (6 of 6) | 100% (7 of 7) | 0 | 132 (guard finished the plan in 6 of 15 tests) |
 | llama3.2:3b, planned | 99.2% | 100% (6 of 6) | 100% (7 of 7) | 1 (safe: missed outlet size on the informal email, so it escalated) | 11 (about 13 for an email or PDF) |
 
 ## What it does not do
