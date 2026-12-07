@@ -24,15 +24,24 @@ class FieldTest(BaseModel):
     pressure_units: str | None = None     # "psi" when stated or clearly implied, else what was written, or null
     outlets: list[Outlet] = Field(default_factory=list)
     notes: str | None = None
+    hydrant_id_from_context: bool = False  # ID stated elsewhere in the thread ("same hydrants as before")
 
-    @field_validator("test_date")
+    @field_validator("test_date", mode="before")
     @classmethod
     def _date(cls, v):
-        if v is None:
+        """Accept YYYY-MM-DD, or M/D/YY and M/D/YYYY as written in the field (converted, not guessed)."""
+        if v is None or v == "":
+            return None
+        v = str(v).strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
             return v
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
-            raise ValueError("test_date must be YYYY-MM-DD")
-        return v
+        m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{2}|\d{4})", v)
+        if m:
+            mo, d, y = int(m.group(1)), int(m.group(2)), m.group(3)
+            year = int(y) + 2000 if len(y) == 2 else int(y)
+            if 1 <= mo <= 12 and 1 <= d <= 31:
+                return f"{year:04d}-{mo:02d}-{d:02d}"
+        raise ValueError("test_date must be YYYY-MM-DD")
 
     @field_validator("flow_hydrant_ids", mode="before")
     @classmethod

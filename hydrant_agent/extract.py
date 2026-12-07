@@ -16,26 +16,50 @@ from . import llm
 from .schema import FieldTest, Outlet
 
 SYSTEM = """You extract hydrant flow test data from field reports for a water utility.
+A report may be an email thread with replies and quoted earlier messages. It may contain MORE THAN ONE
+flow test (for example an original test and a retest on a later date). Return EVERY distinct test,
+most recent first. A test is one set of static/residual/pitot readings taken on one date.
 Copy values exactly as written. Do not calculate, convert units, or guess.
 If a value is not in the text, use null. Return only JSON with this shape:
-{
- "residual_hydrant_id": string|null,   // the TEST hydrant where static and residual pressure were read
- "flow_hydrant_ids": [string],          // hydrant(s) that were opened and flowed
- "test_date": "YYYY-MM-DD"|null,
- "test_time": "HH:MM"|null,
- "tester_org": string|null,             // company or department that did the test
- "static_psi": number|null,
- "residual_psi": number|null,
- "pressure_units": "psi"|string|null,   // "psi" if stated or the report says all psi; otherwise what is written; null if no units appear
- "outlets": [{"diameter_in": number|null, "pitot_psi": number|null, "coefficient": number|null}],
- "notes": string|null                   // problems the tester mentions, e.g. a missed reading
-}
-Outlet coefficient: use 0.9 only if the text says rounded/smooth, 0.8 for square/sharp, 0.7 for square/projecting, or the number given; else null.
+{"tests": [
+ {
+  "residual_hydrant_id": string|null,   // ID code of the TEST hydrant where static and residual were read.
+                                          // An ID code only, never a street location or description.
+  "hydrant_id_from_context": boolean,     // true if this test's IDs come from ANOTHER message in the thread,
+                                          // e.g. a later message says "we used the same hydrants as before"
+  "flow_hydrant_ids": [string],          // ID codes of hydrant(s) that were opened and flowed
+  "test_date": "YYYY-MM-DD"|null,        // date the test was performed (write 1/2/26 as 2026-01-02)
+  "test_time": "HH:MM"|null,
+  "tester_org": string|null,             // company or department that did the test
+  "static_psi": number|null,
+  "residual_psi": number|null,
+  "pressure_units": "psi"|string|null,   // "psi" if stated or the report says all psi; null if no units appear
+  "outlets": [{"diameter_in": number|null, "pitot_psi": number|null, "coefficient": number|null}],
+  "notes": string|null                   // problems the tester mentions, e.g. a missed reading
+ }
+]}
+Outlet diameter: only if a size is written (e.g. "Outlet 2.5", "2-1/2 inch"). Never work it out from a flow.
+Outlet coefficient: 0.9 only if the text says rounded/smooth, 0.8 for square/sharp, 0.7 for
+square/projecting, or the number given; else null.
 A 4-1/2 inch outlet is 4.5. A 2-1/2 inch outlet is 2.5."""
 
 
-def extract_with_llm(text: str, model: str | None = None) -> tuple[FieldTest, dict]:
-    """Returns (validated FieldTest, meta). Retries once with the validation error."""
+def _parse_tests(content: str) -> list[FieldTest]:
+    data = json.loads(content)
+    if isinstance(data, dict) and isinstance(data.get("tests"), list):
+        items = data["tests"]
+    elif isinstance(data, list):
+        items = data
+    else:  # a single test object
+        items = [data]
+    tests = [FieldTest.model_validate(t) for t in items if isinstance(t, dict)]
+    if not tests:
+        raise ValueError("no tests in response")
+    return tests
+
+
+def extract_with_llm(text: str, model: str | None = None) -> tuple[list[FieldTest], dict]:
+    """Returns (validated tests, most recent first; meta). Retries once with the validation error."""
     messages = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": f"Field report:\n-----\n{text}\n-----\nJSON:"}]
     meta = {"model": model or llm.MODEL, "attempts": 0, "seconds": 0.0, "raw": None}
@@ -46,9 +70,10 @@ def extract_with_llm(text: str, model: str | None = None) -> tuple[FieldTest, di
         meta["seconds"] += secs
         meta["raw"] = msg.content
         try:
-            data = json.loads(msg.content)
-            return FieldTest.model_validate(data), meta
-        except (json.JSONDecodeError, ValidationError) as e:
+            tests = _parse_tests(msg.content)
+            tests.sort(key=lambda t: t.test_date or "", reverse=True)
+            return tests, meta
+        except (json.JSONDecodeError, ValidationError, ValueError) as e:
             last_err = str(e)[:500]
             messages += [{"role": "assistant", "content": msg.content or ""},
                          {"role": "user", "content": f"That JSON was invalid: {last_err}. Return corrected JSON only."}]

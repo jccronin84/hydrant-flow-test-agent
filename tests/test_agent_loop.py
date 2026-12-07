@@ -94,3 +94,31 @@ def test_grounding_check_catches_invented_values():
                    outlets=[Outlet(diameter_in=2.5, pitot_psi=14)])
     assert extract.ungrounded_values(ft, text) == ["residual_psi=60"]
     assert extract.ungrounded_values(FieldTest(outlets=[Outlet(diameter_in=4.5)]), 'flowed the 4-1/2" nozzle') == []
+
+
+def test_thread_with_two_tests_stages_both_and_flags_context_id(store, monkeypatch):
+    """Hold-out scenario 02b: a reply thread holding a retest and the quoted original test."""
+    reply = json.dumps({"tests": [
+        {"residual_hydrant_id": "HYD-1017", "flow_hydrant_ids": ["HYD-1018"], "test_date": "4/1/26",
+         "static_psi": 46, "residual_psi": 36, "pressure_units": "psi",
+         "outlets": [{"diameter_in": 2.5, "pitot_psi": 20, "coefficient": None}]},
+        {"residual_hydrant_id": "HYD-1017", "hydrant_id_from_context": True, "flow_hydrant_ids": ["HYD-1018"],
+         "test_date": "2026-01-02", "static_psi": 47, "residual_psi": 39, "pressure_units": None,
+         "outlets": [{"diameter_in": 2.5, "pitot_psi": 20, "coefficient": None}]},
+    ]})
+    monkeypatch.setattr(extract.llm, "chat", lambda *a, **k: (SimpleNamespace(content=reply, tool_calls=None), 0.01))
+    holdout = INBOX.parent / "holdout" / "holdout_02b_reply_retest_complete.eml"
+    runs = Agent(store, mode="planned", extractor="llm").process_file(holdout)
+    assert [r.fields.test_date for r in runs] == ["2026-04-01", "2026-01-02"]
+    retest, original = runs
+    assert not retest.escalated and retest.result.flow_at_rating_gpm > 0
+    codes = {f["code"] for f in original.findings}
+    assert {"FLAG_ID_FROM_CONTEXT", "FLAG_LOW_DROP", "FLAG_LARGE_MAIN", "INFO_MULTIPLE_TESTS"} <= codes
+    assert len({r.stage_id for r in runs}) == 2 and runs[0].source["source_id"] == runs[1].source["source_id"]
+
+
+def test_eml_is_decoded_to_plain_text():
+    from hydrant_agent.ingest import read_text
+    t = read_text(INBOX.parent / "holdout" / "holdout_02b_reply_retest_complete.eml")
+    assert "Pitot - 20 = 750GPM" in t and "=3D" not in t and "<div" not in t
+    assert t.count("Static 47") == 1   # the HTML copy is not added on top of the text
