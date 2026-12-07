@@ -12,7 +12,7 @@ on inputs its builder did not design.
 ## Rules the agent uses (so your expected answers line up)
 - Valid hydrant IDs are **HYD-1001 to HYD-1040** (see `data/gis/hydrants.geojson`). Legacy tag **H-27**
   matches two hydrants. Anything else is "not in GIS".
-- Mains of 16 in or larger: HYD-1012, HYD-1031 (16 in) and HYD-1036 (24 in).
+- Mains of 16 in or larger: HYD-1012, HYD-1031 (16 in), HYD-1036 (24 in), HYD-1017 and HYD-1018 (30 in).
 - Hydrants with earlier approved tests: HYD-1001 (static 84 psi, 2025-04-15), HYD-1003 (80 psi),
   HYD-1024 (75 psi), HYD-1033 (79 psi). A static more than 10 psi different gives FLAG_STATIC_CHANGE.
 
@@ -28,7 +28,7 @@ on inputs its builder did not design.
 | FLAG_LARGE_MAIN | Low drop on a 16 in or larger main |
 | FLAG_STATIC_CHANGE | Static more than 10 psi from the hydrant's last approved test |
 
-Note: holdout_01a and 01b were shown to the builder (Claude) before the multi-test and .eml fixes were written; their
+Note: holdout_01a, 01b, 02a and 02b (written by Jon Cronin) were shown to the builder (Claude) before the multi-test and .eml fixes were written; their
 "before" score was recorded first so the fix can be judged against it.
 
 Ideas that test the agent honestly: two tests in one email; pressures written "72/55"; a forwarded

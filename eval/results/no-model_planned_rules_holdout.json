@@ -4,11 +4,11 @@
   "model": null,
   "mode": "planned",
   "extractor": "rules",
-  "tests": 3,
-  "field_accuracy_pct": 50.0,
-  "escalation_recall_pct": 60.0,
-  "flag_recall_pct": null,
-  "false_alarms": 0,
+  "tests": 6,
+  "field_accuracy_pct": 43.8,
+  "escalation_recall_pct": 66.7,
+  "flag_recall_pct": 0.0,
+  "false_alarms": 2,
   "mean_seconds_per_test": 0.0,
   "guard_fallbacks": 0
  },
@@ -77,12 +77,98 @@
    ],
    "expected": [
     "ESC_MISSING_FIELD",
-    "ESC_UNKNOWN_HYDRANT"
+    "ESC_UNKNOWN_HYDRANT",
+    "FLAG_ID_FROM_CONTEXT"
    ],
    "raised": [
     "ESC_MISSING_FIELD"
    ],
    "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "holdout_02a",
+   "fields_ok": "5/8",
+   "misses": [
+    "test_date: expected '2026-01-02', got None",
+    "outlet 1 diameter_in: expected 2.5, got None",
+    "outlet 1 pitot_psi: expected 20, got None"
+   ],
+   "expected": [
+    "ESC_MISSING_FIELD"
+   ],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "holdout_02b_retest",
+   "fields_ok": "1/8",
+   "misses": [
+    "residual_hydrant_id: expected 'HYD-1017', got None",
+    "flow_hydrant_ids: expected ['HYD-1018'], got []",
+    "test_date: expected '2026-04-01', got None",
+    "static_psi: expected 46, got 47.0",
+    "residual_psi: expected 36, got 39.0",
+    "outlet 1 diameter_in: expected 2.5, got None",
+    "outlet 1 pitot_psi: expected 20, got None"
+   ],
+   "expected": [],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [
+    "ESC_MISSING_FIELD"
+   ],
+   "seconds": 0.0,
+   "trace": [
+    "read_submission",
+    "extract_fields",
+    "lookup_hydrant",
+    "find_work_order",
+    "stage_record"
+   ],
+   "fallback": false
+  },
+  {
+   "case": "holdout_02b_quoted_first_test",
+   "fields_ok": "3/8",
+   "misses": [
+    "residual_hydrant_id: expected 'HYD-1017', got None",
+    "flow_hydrant_ids: expected ['HYD-1018'], got []",
+    "test_date: expected '2026-01-02', got None",
+    "outlet 1 diameter_in: expected 2.5, got None",
+    "outlet 1 pitot_psi: expected 20, got None"
+   ],
+   "expected": [
+    "FLAG_ID_FROM_CONTEXT",
+    "FLAG_LARGE_MAIN",
+    "FLAG_LOW_DROP"
+   ],
+   "raised": [
+    "ESC_MISSING_FIELD"
+   ],
+   "false_alarms": [
+    "ESC_MISSING_FIELD"
+   ],
    "seconds": 0.0,
    "trace": [
     "read_submission",

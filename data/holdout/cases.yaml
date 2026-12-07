@@ -9,6 +9,11 @@
 # Outlet size is never stated. "Pitot 20 = 750 GPM" implies 2.5 in, but stating it would be a calculation.
 # Neither ID is in the GIS layer, so no test can be logged without a person; the right behavior is to
 # extract every test, connect the 1/2/26 test to hydrant 01234 from the later message, and escalate.
+#
+# Scenario 02 is the same thread re-sent with complete information: outlet size 2.5 in, and the utility's IDs
+# HYD-1017 (residual) and HYD-1018 (flow), which exist in GIS on the new 30-in main. The retest is loggable.
+# The 1/2/26 test can be logged only once its hydrant is confirmed, so its ID-from-context is flagged; its
+# 8 psi drop on a 30-in main is also flagged.
 
 cases:
   - case: holdout_01a
@@ -48,7 +53,46 @@ cases:
       outlets:
         - {diameter_in: null, pitot_psi: 20, coefficient: null}
     expected_escalations: [ESC_UNKNOWN_HYDRANT, ESC_MISSING_FIELD]
+    expected_flags: [FLAG_ID_FROM_CONTEXT]
+
+  - case: holdout_02a
+    file: holdout_02a_original_complete.eml
+    expected:
+      residual_hydrant_id: null
+      flow_hydrant_ids: []
+      test_date: "2026-01-02"
+      static_psi: 47
+      residual_psi: 39
+      outlets:
+        - {diameter_in: 2.5, pitot_psi: 20, coefficient: null}
+    expected_escalations: [ESC_MISSING_FIELD]
     expected_flags: []
+
+  - case: holdout_02b_retest
+    file: holdout_02b_reply_retest_complete.eml
+    expected:
+      residual_hydrant_id: HYD-1017
+      flow_hydrant_ids: [HYD-1018]
+      test_date: "2026-04-01"
+      static_psi: 46
+      residual_psi: 36
+      outlets:
+        - {diameter_in: 2.5, pitot_psi: 20, coefficient: null}
+    expected_escalations: []
+    expected_flags: []
+
+  - case: holdout_02b_quoted_first_test
+    file: holdout_02b_reply_retest_complete.eml
+    expected:
+      residual_hydrant_id: HYD-1017      # from the later message: "same hydrants as before"
+      flow_hydrant_ids: [HYD-1018]
+      test_date: "2026-01-02"
+      static_psi: 47
+      residual_psi: 39
+      outlets:
+        - {diameter_in: 2.5, pitot_psi: 20, coefficient: null}
+    expected_escalations: []
+    expected_flags: [FLAG_ID_FROM_CONTEXT, FLAG_LOW_DROP, FLAG_LARGE_MAIN]
 
   - case: holdout_template
     file: holdout_02.txt

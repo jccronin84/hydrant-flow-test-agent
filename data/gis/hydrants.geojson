@@ -320,7 +320,7 @@
     "hydrant_id": "HYD-1017",
     "legacy_id": "H-17",
     "address": "3387 Elm Ct",
-    "main_diameter_in": 8,
+    "main_diameter_in": 30,
     "pressure_zone": "Zone 1 (Low)",
     "status": "In service",
     "owner": "Pinecrest Water Utility"
@@ -339,7 +339,7 @@
     "hydrant_id": "HYD-1018",
     "legacy_id": "H-18",
     "address": "4482 Aspen Dr",
-    "main_diameter_in": 8,
+    "main_diameter_in": 30,
     "pressure_zone": "Zone 3 (High)",
     "status": "In service",
     "owner": "Pinecrest Water Utility"

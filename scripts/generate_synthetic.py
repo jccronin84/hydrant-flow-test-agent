@@ -40,6 +40,8 @@ def build_gis() -> list[dict]:
         main = rng.choice([6, 8, 8, 8, 12, 12])
         if i in (12, 31):
             main = 16
+        if i in (17, 18):  # new development main from the hold-out scenario (30-in transmission main)
+            main = 30
         if i == 36:
             main = 24
         hydrants.append({
