@@ -171,3 +171,20 @@ def test_projected_flow_is_not_used_as_measured_flow():
     notes = extract.drop_projected_as_measured([apr, jan], text)
     assert jan.outlets[0].reported_flow_gpm is None and apr.outlets[0].reported_flow_gpm == 750 and notes
     assert extract.projected_flow_values("available flow of 2,300 gpm at 20 psi") == {2300.0}
+
+
+@pytest.mark.parametrize("chief_says,flag", [(1257, False), (1500, True)])
+def test_testers_projection_is_checked(store, monkeypatch, tmp_path, chief_says, flag):
+    text = f"Test hydrant HYD-1017, flow hydrant HYD-1018, 4/1/26. Static 46 psi, residual 36. Pitot 20, outlet 2.5. " \
+           f"Flow at 20 psi was {chief_says} gpm."
+    src = tmp_path / "chief.txt"
+    src.write_text(text)
+    reply = json.dumps({"tests": [{"residual_hydrant_id": "HYD-1017", "flow_hydrant_ids": ["HYD-1018"],
+                                   "test_date": "2026-04-01", "static_psi": 46, "residual_psi": 36,
+                                   "reported_projected_flow_gpm": chief_says, "reported_projected_at_psi": 20,
+                                   "outlets": [{"diameter_in": 2.5, "pitot_psi": 20}]}]})
+    monkeypatch.setattr(extract.llm, "chat", lambda *a, **k: (SimpleNamespace(content=reply, tool_calls=None), 0.01))
+    ctx = Agent(store, mode="planned", extractor="llm").process_file(src)[0]
+    codes = {f["code"] for f in ctx.findings}
+    assert ("FLAG_PROJECTION_MISMATCH" in codes) is flag
+    assert ("INFO_PROJECTION_CROSSCHECK" in codes) is (not flag)

@@ -164,8 +164,10 @@ clauses:
     page: null
     verified: true
     paraphrase: >-
-      When both the pitot reading with outlet size and a reported flow are given, the computed flow is compared
-      with the reported flow. A difference of more than 5 percent is flagged for review.
+      The tester's own calculations are checked. When both the pitot reading with outlet size and a reported
+      flow are given, the computed flow is compared with the reported flow; when the tester states a projected
+      flow (for example, flow at 20 psi), it is compared with the NFPA 291 projection computed here. A
+      difference of more than 5 percent is flagged for review.
     value: 5
 
   - id: UTIL-HUMAN-APPROVAL

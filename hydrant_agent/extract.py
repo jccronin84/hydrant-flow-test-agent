@@ -38,6 +38,10 @@ If a value is not in the text, use null. Return only JSON with this shape:
                "reported_flow_gpm": number|null}],   // flow in gpm WRITTEN for this outlet, e.g.
                                                        // "Pitot 20 = 750 GPM" or "flowed 1,050 gpm". Never a
                                                        // projected or "available" flow; never calculated.
+  "reported_projected_flow_gpm": number|null, // a PROJECTED or available flow the tester states for this test,
+                                          // e.g. "Flow at 20 psi was 1257 gpm" -> 1257. Not an outlet flow.
+  "reported_projected_at_psi": number|null,   // the residual pressure that projection is for (20 in that
+                                          // example; testers sometimes write "20 GPM" when they mean 20 psi)
   "notes": string|null                   // problems the tester mentions, e.g. a missed reading
  }
 ]}
@@ -205,6 +209,9 @@ def ungrounded_values(ft: FieldTest, text: str) -> list[str]:
             v = getattr(o, name)
             if v is not None and v not in nums:
                 bad.append(f"outlet {i} {name}={v:g}")
+    v = ft.reported_projected_flow_gpm
+    if v is not None and v not in nums:
+        bad.append(f"reported_projected_flow_gpm={v:g}")
     if ft.residual_hydrant_id and ft.residual_hydrant_id.upper() not in up:
         bad.append(f"residual_hydrant_id={ft.residual_hydrant_id}")
     return bad

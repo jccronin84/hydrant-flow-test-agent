@@ -130,6 +130,20 @@ def post_calc_checks(ft: FieldTest, result: calcs.TestResult, hydrant: dict, pri
                               f"Outlet {i}: computed flow {q:,.0f} gpm agrees with the reported "
                               f"{o.reported_flow_gpm:,.0f} gpm ({diff:+.1f}%)."))
 
+    if ft.reported_projected_flow_gpm:
+        at = ft.reported_projected_at_psi or result.rating_psi
+        mine = calcs.projected_flow_gpm(result.total_flow_gpm, ft.static_psi, ft.residual_psi, at)
+        diff = calcs.pct_difference(mine, ft.reported_projected_flow_gpm)
+        if abs(diff) > tol:
+            out.append(_f("FLAG_PROJECTION_MISMATCH", "flag", "UTIL-FLOW-CROSSCHECK",
+                          f"The tester's projected flow at {at:g} psi ({ft.reported_projected_flow_gpm:,.0f} gpm) differs "
+                          f"from the NFPA 291 projection computed here ({mine:,.0f} gpm) by {diff:+.1f}% (more than "
+                          f"{tol:g}%). Check the tester's calculation and the readings."))
+        else:
+            out.append(_f("INFO_PROJECTION_CROSSCHECK", "info", "UTIL-FLOW-CROSSCHECK",
+                          f"The tester's projected flow at {at:g} psi ({ft.reported_projected_flow_gpm:,.0f} gpm) agrees "
+                          f"with the projection computed here ({mine:,.0f} gpm, {diff:+.1f}%)."))
+
     if any(o.coefficient is None and o.diameter_in and o.pitot_psi for o in ft.outlets):
         out.append(_f("INFO_DEFAULT_COEF", "info", "M17-OUTLET-COEFFICIENT",
                       f"Outlet coefficient was not stated for every outlet; {calcs.DEFAULT_OUTLET_COEFFICIENT} "

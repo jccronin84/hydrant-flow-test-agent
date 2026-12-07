@@ -50,6 +50,13 @@ def score_fields(expected: dict, got: dict) -> tuple[int, int, list[str]]:
         ok += match
         if not match:
             misses.append(f"{k}: expected {e!r}, got {g!r}")
+    for k in [k for k in ("reported_projected_flow_gpm",) if k in expected]:
+        n += 1
+        e, g = expected[k], got.get(k)
+        match = (g is None) if e is None else (g is not None and abs(float(g) - float(e)) < 1e-6)
+        ok += match
+        if not match:
+            misses.append(f"{k}: expected {e!r}, got {g!r}")
     eo, go = expected.get("outlets") or [], got.get("outlets") or []
     for i, o in enumerate(eo):
         for k in [k for k in ("diameter_in", "pitot_psi", "coefficient", "reported_flow_gpm") if k in o]:

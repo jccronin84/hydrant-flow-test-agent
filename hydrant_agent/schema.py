@@ -38,7 +38,16 @@ class FieldTest(BaseModel):
     pressure_units: str | None = None     # "psi" when stated or clearly implied, else what was written, or null
     outlets: list[Outlet] = Field(default_factory=list)
     notes: str | None = None
-    hydrant_id_from_context: bool = False  # ID stated elsewhere in the thread ("same hydrants as before")
+    hydrant_id_from_context: bool = False
+    reported_projected_flow_gpm: float | None = None  # the tester's own projection, e.g. "flow at 20 psi was 1257"
+    reported_projected_at_psi: float | None = None    # the residual pressure that projection is for
+
+    @field_validator("reported_projected_flow_gpm", "reported_projected_at_psi", mode="before")
+    @classmethod
+    def _num(cls, v):
+        if isinstance(v, str):
+            v = v.replace(",", "").lower().replace("gpm", "").replace("psi", "").strip() or None
+        return v  # ID stated elsewhere in the thread ("same hydrants as before")
 
     @field_validator("test_date", mode="before")
     @classmethod
