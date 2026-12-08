@@ -55,9 +55,15 @@ def render_draft_report(staged: dict, hydrant: dict | None, source: dict | None)
     else:
         out.append("<p><b>No result computed.</b> The submission needs a person (see findings).</p>")
     out.append("<h3>Findings</h3><ul>")
+    from . import registry
     for fd in findings:
+        quotes = fd.get("quotes")
+        if quotes is None:
+            quotes = registry.pinned_quotes(fd.get("clause_ids") or [fd["clause_id"]])
+        qhtml = "".join(f"<blockquote style='margin:4px 0 4px 16px;color:#444'>&ldquo;{esc(q['quote'])}&rdquo; "
+                        f"<small>({esc(q['citation'])})</small></blockquote>" for q in quotes)
         out.append(f"<li><b>{esc(fd['level'].upper())} {esc(fd['code'])}</b>: {esc(fd['message'])} "
-                   f"<i>({esc(fd['citation'])})</i></li>")
+                   f"<i>({esc(fd['citation'])})</i>{qhtml}</li>")
     out.append("</ul>")
     if source:
         out.append(f"<p>Original submission: {esc(source['original_name'])} (SHA-256 {esc(source['sha256'][:16])}...)</p>")

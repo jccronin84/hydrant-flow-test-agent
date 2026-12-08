@@ -17,7 +17,7 @@ import math
 from dataclasses import dataclass, asdict
 
 # Registry-backed constants (see registry/clauses.yaml)
-OUTLET_FLOW_CONSTANT = 29.83          # NFPA291-PITOT-FLOW
+OUTLET_FLOW_CONSTANT = 29.83          # M17-PITOT-FLOW
 PROJECTION_EXPONENT = 0.54            # NFPA291-PROJECTION
 RATING_RESIDUAL_PSI = 20.0            # NFPA291-RATING-PRESSURE
 LOW_STATIC_THRESHOLD_PSI = 40.0       # NFPA291-RATING-PRESSURE (half-static rule, as in the source calculator)

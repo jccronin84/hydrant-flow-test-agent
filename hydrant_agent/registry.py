@@ -24,12 +24,37 @@ def value(clause_id: str):
     return clauses()[clause_id]["value"]
 
 
-def cite(clause_id: str) -> str:
-    """Short citation string, e.g. 'NFPA 291, cl. 4.3 (p. 12)' or 'NFPA 291 [NFPA291-MIN-DROP, clause not yet verified]'."""
+def is_standard(clause_id: str) -> bool:
+    return not get(clause_id)["source"].startswith("Utility")
+
+
+def is_pinned(clause_id: str) -> bool:
+    """A standards entry the engineer can rely on: verified, with section, page and a quote."""
     c = get(clause_id)
-    if not c.get("verified") or c.get("clause") in (None, "TBD"):
-        return f"{c['source']} [{clause_id}, clause not yet verified]"
-    if c.get("clause") == "n/a":
+    return bool(c.get("verified") and c.get("section") not in (None, "TBD") and c.get("page") and c.get("quote"))
+
+
+def cite(clause_id: str) -> str:
+    """Short citation, e.g. 'AWWA M17 (5th ed., 2016), Ch. 6 Flow Tests, step 3b, p. 53'."""
+    c = get(clause_id)
+    if not is_standard(clause_id):
         return f"{c['source']} [{clause_id}]"
-    page = f", p. {c['page']}" if c.get("page") else ""
-    return f"{c['source']}, cl. {c['clause']}{page} [{clause_id}]"
+    if not is_pinned(clause_id):
+        return f"{c['source']} [{clause_id}, section not yet pinned]"
+    ed = f" ({c['edition']})" if c.get("edition") not in (None, "TBD") else ""
+    return f"{c['source']}{ed}, {c['section']}, p. {c['page']}"
+
+
+def cite_all(clause_ids: list[str]) -> str:
+    return " · ".join(cite(i) for i in clause_ids)
+
+
+def pinned_quotes(clause_ids: list[str]) -> list[dict]:
+    """The pinned passages to show beside a finding (standards entries only)."""
+    out = []
+    for i in clause_ids:
+        if is_standard(i) and is_pinned(i):
+            c = get(i)
+            out.append({"clause_id": i, "citation": cite(i), "quote": " ".join(c["quote"].split()),
+                        "pdf_page": c.get("pdf_page")})
+    return out

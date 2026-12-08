@@ -261,7 +261,7 @@ class Agent:
                                           "as before'). Confirm the hydrant before approving."))
         bad = extract.ungrounded_values(ctx.fields, ctx.text)
         if bad:
-            ctx.findings.append(checks._f("ESC_UNGROUNDED", "escalate", "M17-TEST-RECORD",
+            ctx.findings.append(checks._f("ESC_UNGROUNDED", "escalate", "UTIL-GROUNDING",
                                           "Extracted value(s) not found in the original submission: "
                                           + ", ".join(bad) + ". Check the original before logging."))
         return {"fields": ctx.fields.model_dump(), "ungrounded": bad,
@@ -281,7 +281,7 @@ class Agent:
         hid = ctx.hydrant["hydrant_id"] if ctx.hydrant else None
         ctx.work_order = self.cmms.matching_flow_test(hid, ctx.fields.test_date) if hid else None
         if hid and not ctx.work_order:
-            ctx.findings.append(checks._f("INFO_NO_WORK_ORDER", "info", "M17-TEST-RECORD",
+            ctx.findings.append(checks._f("INFO_NO_WORK_ORDER", "info", "UTIL-CMMS-MATCH",
                                           f"No completed CMMS flow-test work order for {hid} on "
                                           f"{ctx.fields.test_date}. Outside tests (fire department, contractors) "
                                           "often have none."))
@@ -309,8 +309,6 @@ class Agent:
                 "flags": [f["code"] for f in new if f["level"] == "flag"]}
 
     def _t_stage_record(self, ctx: RunContext) -> dict:
-        for fd in ctx.findings:  # attach the best supporting page from the user's licensed copy, if indexed
-            fd["supporting_passage"] = retrieve.supporting_passage(fd["clause_id"])
         f = ctx.fields
         payload = {
             "fields": f.model_dump() if f else {},

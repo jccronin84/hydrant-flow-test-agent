@@ -1,139 +1,234 @@
-# Clause registry: the citable rules this agent uses.
+# Clause registry: the citable rules behind every finding.
 #
-# Every finding the agent produces cites one of these IDs. Paraphrases are in the
-# author's own words; the licensed source documents live in standards/ (gitignored).
+# Two kinds of entry:
+#   * Standards (NFPA 291, AWWA M17, M31, M32). A standards entry is shown to the engineer as a citation
+#     only when it is PINNED: `verified: true` plus the edition, section, printed page, PDF page, and a short
+#     quote copied from the author's licensed copy. The app shows the pinned quote, never a search result.
+#     Quotes are kept short (one or two sentences); the full documents stay in standards/ (gitignored).
+#   * Utility practice (UTIL-*): rules of this project/utility that no standard states. Cited as such.
 #
-# BEFORE SUBMITTING: fill in `clause` and `page` from your own copy of each
-# document and set `verified: true`. Entries with verified: false are shown in
-# the app with a "clause reference not yet verified" note.
+# To pin an entry: python scripts/find_clause.py "words from the rule"   (searches your local PDFs)
 #
-# `value` holds any numeric threshold the Python code uses. calcs.py and
-# checks.py read thresholds from here so the code and the citation cannot drift.
+# `value` holds any numeric threshold the Python code uses; calcs.py and checks.py read thresholds from here.
 
 clauses:
-  - id: NFPA291-PITOT-FLOW
-    source: NFPA 291
-    clause: TBD
-    page: null
-    verified: false
+  # ------------------------------------------------------------------ AWWA M17 (pinned 2026-12-07)
+  - id: M17-PITOT-FLOW
+    source: AWWA M17
+    edition: 5th ed., 2016
+    section: Ch. 6 Flow Tests, test procedure step 3b
+    page: 53
+    pdf_page: 66
+    verified: true
+    quote: >-
+      The formula used to compute the discharge Q in gpm from those measurements is: Q = 29.83cd2 sqrt(P),
+      where c = the coefficient of the discharge, d = the diameter of the outlet, in in., and
+      P = Pitot-gauge pressure, in psi.
     paraphrase: >-
-      Discharge from an open hydrant outlet is computed from the pitot pressure,
-      the outlet's inside diameter and the outlet coefficient:
-      Q = 29.83 x C x d^2 x sqrt(P).
+      Outlet flow is computed from the pitot pressure in psi, the outlet diameter in inches and the outlet
+      coefficient: Q = 29.83 x c x d^2 x sqrt(P).
     value: 29.83
 
+  - id: M17-OUTLET-COEFFICIENT
+    source: AWWA M17
+    edition: 5th ed., 2016
+    section: Ch. 6 Flow Tests, Figure 6-3 (Outlet-nozzle coefficients)
+    page: 52
+    pdf_page: 65
+    verified: true
+    quote: >-
+      Figure 6-3 Outlet-nozzle coefficients: rounded inlet 0.9; square inlet 0.8; protruding inlet 0.7.
+    paraphrase: >-
+      The outlet coefficient depends on the shape of the outlet where it meets the hydrant barrel:
+      rounded 0.9, square 0.8, protruding 0.7.
+    value: [0.9, 0.8, 0.7]
+
+  - id: M17-RECORD-READINGS
+    source: AWWA M17
+    edition: 5th ed., 2016
+    section: Ch. 6 Flow Tests, test procedure step 4d
+    page: 53
+    pdf_page: 66
+    verified: true
+    quote: >-
+      Record the residual reading of the residual hydrant and the Pitot-gauge reading at each flow hydrant.
+    paraphrase: >-
+      A flow test records the residual pressure at the test hydrant and the pitot reading at each flow hydrant.
+
+  - id: M17-MIN-DROP
+    source: AWWA M17
+    edition: 5th ed., 2016
+    section: Ch. 6 Flow Tests, after test procedure step 4
+    page: 53
+    pdf_page: 66
+    verified: true
+    quote: >-
+      For reasonably accurate test results, the pressure drop between the static and the residual pressures
+      should be at least 10 psi (70 kPa).
+    paraphrase: The pressure drop between static and residual should be at least 10 psi.
+    value: 10
+
+  - id: M17-ADD-FLOW-HYDRANT
+    source: AWWA M17
+    edition: 5th ed., 2016
+    section: Ch. 6 Flow Tests, after test procedure step 4
+    page: 53
+    pdf_page: 66
+    verified: true
+    quote: >-
+      If the distribution system is strong (as it should be near a supply main) and the pressure drop is less
+      than 10 psi (70 kPa), an additional flow hydrant should be added to the test.
+    paraphrase: On a strong system with a drop under 10 psi, add another flow hydrant to the test.
+
+  - id: M17-FIELD-CALC
+    source: AWWA M17
+    edition: 5th ed., 2016
+    section: Ch. 6 Flow Tests, after test procedure step 4
+    page: 53
+    pdf_page: 66
+    verified: true
+    quote: >-
+      It is best for observers to calculate the flow in the field so that if the results appear in error,
+      the test can be repeated immediately.
+    paraphrase: Testers should calculate the flow in the field so an erroneous test can be repeated at once.
+
+  # ------------------------------------------------------------------ NFPA 291 (to pin)
   - id: NFPA291-PROJECTION
     source: NFPA 291
-    clause: TBD
+    edition: 2019
+    section: TBD
     page: null
+    pdf_page: null
     verified: false
+    quote: null
     paraphrase: >-
-      Flow available at a chosen residual pressure is projected from the test flow
-      using the ratio of pressure drops raised to the 0.54 power.
+      Flow available at a chosen residual pressure is projected from the test flow using the ratio of
+      pressure drops raised to the 0.54 power.
     value: 0.54
 
   - id: NFPA291-RATING-PRESSURE
     source: NFPA 291
-    clause: TBD
+    edition: 2019
+    section: TBD
     page: null
+    pdf_page: null
     verified: false
+    quote: null
     paraphrase: >-
-      Available flow is reported at a 20 psi residual pressure. Where static
-      pressure is low, the source calculator reports at half of static instead
-      (applied when static is below 40 psi).
+      Available flow is reported at a 20 psi residual pressure. Where static pressure is low, the source
+      calculator reports at half of static instead (applied when static is below 40 psi).
     value: 20
 
   - id: NFPA291-MIN-DROP
     source: NFPA 291
-    clause: TBD
+    edition: 2019
+    section: TBD
     page: null
+    pdf_page: null
     verified: false
+    quote: null
     paraphrase: >-
-      For reliable projection, the test should lower the residual pressure by at
-      least 10 psi below static. Smaller drops make the projection sensitive to
-      gauge reading error.
+      For reliable projection, the test should lower the residual pressure by at least 10 psi below static.
     value: 10
 
-  - id: M17-OUTLET-COEFFICIENT
-    source: AWWA M17
-    clause: TBD
-    page: null
-    verified: false
-    paraphrase: >-
-      The outlet coefficient depends on the shape of the outlet where it meets
-      the hydrant barrel: smooth and rounded 0.9, square and sharp 0.8, square
-      and projecting into the barrel 0.7.
-    value: [0.9, 0.8, 0.7]
-
-  - id: M17-TEST-RECORD
-    source: AWWA M17
-    clause: TBD
-    page: null
-    verified: false
-    paraphrase: >-
-      A flow test record identifies the test hydrant (where static and residual pressure are read) and the flow
-      hydrants, and records the static pressure before flowing, the residual
-      pressure while flowing, and the pitot pressure and outlet size at each
-      flowing outlet, with the date and time of the test.
-
+  # ------------------------------------------------------------------ AWWA M31, M32 (to pin)
   - id: M31-FIRE-FLOW-RESIDUAL
     source: AWWA M31
-    clause: TBD
+    edition: TBD
+    section: TBD
     page: null
+    pdf_page: null
     verified: false
+    quote: null
     paraphrase: >-
-      Fire flow availability is judged at a minimum residual pressure of 20 psi
-      in the distribution system while the fire flow is drawn.
+      Fire flow availability is judged at a minimum residual pressure of 20 psi in the distribution system
+      while the fire flow is drawn.
     value: 20
 
   - id: M32-FIELD-TEST-USE
     source: AWWA M32
-    clause: TBD
+    edition: TBD
+    section: TBD
     page: null
+    pdf_page: null
     verified: false
+    quote: null
     paraphrase: >-
-      Hydrant flow tests are used to calibrate and check hydraulic models. Test
-      results reflect system operation at the time of the test (tank levels,
-      pumps, demands), so conditions should be documented with each test.
+      Flow test results reflect system operation at the time of the test (tank levels, pumps, demands),
+      so tests on the same hydrant are compared with those conditions in mind.
 
-  # Utility rules: owner-defined operating practice for this agent (not from a standard).
+  # ------------------------------------------------------------------ Utility practice (this project)
   - id: UTIL-REQUIRED-FIELDS
     source: Utility practice (this project)
-    clause: n/a
-    page: null
     verified: true
     paraphrase: >-
-      A record cannot be computed without the test hydrant ID, static
-      pressure, residual pressure, and a flow for at least one flowing outlet
-      (pitot pressure and outlet size, or the flow in gpm as reported). Missing
-      any of these is escalated to an engineer.
+      A record cannot be computed without the test hydrant ID, static pressure, residual pressure, a test
+      date, and a flow for at least one flowing outlet (pitot pressure and outlet size, or the flow in gpm as
+      reported). Missing any of these is escalated to an engineer.
+
+  - id: UTIL-GIS-ID
+    source: Utility practice (this project)
+    verified: true
+    paraphrase: >-
+      Every logged test is keyed to the test hydrant's ID in the utility GIS hydrant layer. An ID that is not
+      in GIS, or that matches more than one hydrant, is escalated so the engineer can confirm the hydrant.
+
+  - id: UTIL-CMMS-MATCH
+    source: Utility practice (this project)
+    verified: true
+    paraphrase: >-
+      Utility crew tests normally have a CMMS flow-test work order. The agent notes when none is found;
+      outside testers (fire department, contractors) often have none.
+
+  - id: UTIL-GROUNDING
+    source: Utility practice (this project)
+    verified: true
+    paraphrase: >-
+      Every value the model extracts must appear in the original submission. A value that does not is treated
+      as possibly invented and escalated.
+
+  - id: UTIL-TEST-HISTORY
+    source: Utility practice (this project)
+    verified: true
+    paraphrase: >-
+      Each new test is compared with the hydrant's last approved test so changes in available flow over time
+      (flushing seasons, operational changes, improvements) are visible.
 
   - id: UTIL-STATIC-CHANGE
     source: Utility practice (this project)
-    clause: n/a
-    page: null
     verified: true
     paraphrase: >-
-      A static pressure more than 10 psi different from the hydrant's previous
-      approved test is flagged for review; it may reflect an operational change,
-      a new improvement, or a reading error.
+      A static pressure more than 10 psi different from the hydrant's previous approved test is flagged for
+      review; it may reflect an operational change, a new improvement, or a reading error.
     value: 10
 
   - id: UTIL-LARGE-MAIN
     source: Utility practice (this project)
-    clause: n/a
-    page: null
     verified: true
     paraphrase: >-
-      On mains 12 inches and larger, flowing a single hydrant often cannot produce
-      a meaningful pressure drop. When the drop is small on a main this size, the
-      report recommends flowing more than one hydrant in future tests.
+      On mains 12 inches and larger, flowing a single hydrant often cannot produce a meaningful pressure drop.
+      When the drop is small on a main this size, the report recommends flowing more than one hydrant.
     value: 12
+
+  - id: UTIL-REPORTED-FLOW
+    source: Utility practice (this project)
+    verified: true
+    paraphrase: >-
+      Testers often record only the flow in gpm, for example read off the flow scale on a pitot gauge face,
+      without the pitot pressure or outlet size. The reported flow is used and the record is flagged, because
+      the flow cannot be checked in code.
+
+  - id: UTIL-FLOW-CROSSCHECK
+    source: Utility practice (this project)
+    verified: true
+    paraphrase: >-
+      The tester's own calculations are checked: a reported outlet flow against the flow computed from the
+      pitot reading, and a reported projected flow against the projection computed here. A difference of more
+      than 5 percent is flagged for review.
+    value: 5
 
   - id: UTIL-MULTIPLE-TESTS
     source: Utility practice (this project)
-    clause: n/a
-    page: null
     verified: true
     paraphrase: >-
       A submission can contain more than one test, such as an original test and a retest quoted in a reply
@@ -141,40 +236,14 @@ clauses:
 
   - id: UTIL-ID-FROM-CONTEXT
     source: Utility practice (this project)
-    clause: n/a
-    page: null
     verified: true
     paraphrase: >-
       When a test's hydrant ID comes from a different message in the thread (for example, "we used the same
       hydrants as before"), the record is flagged so the engineer confirms the hydrant before approving.
 
-  - id: UTIL-REPORTED-FLOW
-    source: Utility practice (this project)
-    clause: n/a
-    page: null
-    verified: true
-    paraphrase: >-
-      Testers often record only the flow in gpm, for example read off the flow scale on a pitot gauge face,
-      without the pitot pressure or outlet size. The reported flow is used for the projection and the record
-      is flagged, because the flow cannot be checked in code.
-
-  - id: UTIL-FLOW-CROSSCHECK
-    source: Utility practice (this project)
-    clause: n/a
-    page: null
-    verified: true
-    paraphrase: >-
-      The tester's own calculations are checked. When both the pitot reading with outlet size and a reported
-      flow are given, the computed flow is compared with the reported flow; when the tester states a projected
-      flow (for example, flow at 20 psi), it is compared with the NFPA 291 projection computed here. A
-      difference of more than 5 percent is flagged for review.
-    value: 5
-
   - id: UTIL-HUMAN-APPROVAL
     source: Utility practice (this project)
-    clause: n/a
-    page: null
     verified: true
     paraphrase: >-
-      Only an engineer may add a test to the official log or release a report.
-      The agent prepares drafts and staged records only.
+      Only an engineer may add a test to the official log or release a report. The agent prepares drafts and
+      staged records only.

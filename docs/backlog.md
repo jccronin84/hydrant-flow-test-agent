@@ -36,5 +36,13 @@ relevant. Examples:
 **Note.** Jon's licensed PDFs carry an "Accessed by account ... User ..." stamp on every page. Avoid showing
 whole pages in recorded demos; pinned quotes avoid this.
 
+## Done (2026-12-07 evening)
+- Findings remapped: each cites only the rules that actually support it; a finding can cite a utility rule and
+  a standard together. Work orders, GIS IDs, test history and grounding now cite utility practice.
+- Keyword "supporting passages" removed. Standards are shown only when pinned (section, page, short quote).
+- AWWA M17 pinned (6 entries, Ch. 6, p. 52-53). Search tool: scripts/find_clause.py.
+- tests/test_citations.py: every cited ID exists; verified standards are fully pinned; unpinned ones show no quote.
+- Still to pin: NFPA 291 (projection, 20 psi rating, 10 psi drop), AWWA M31 (20 psi residual), AWWA M32.
+
 ## Done (2026-12-07 morning)
 - Audit log: runs are selected by original file name, then by test (hydrant and test date), not by run ID.

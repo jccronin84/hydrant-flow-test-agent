@@ -60,9 +60,10 @@ with st.sidebar:
     st.divider()
     n_std = retrieve.standards_indexed()
     st.caption(f"Standards pages indexed: {n_std}" + ("" if n_std else " (add your licensed PDFs to standards/)"))
-    unverified = sum(1 for c in registry.clauses().values() if not c.get("verified"))
-    if unverified:
-        st.caption(f"{unverified} clause references not yet verified in registry/clauses.yaml")
+    unpinned = [i for i in registry.clauses() if registry.is_standard(i) and not registry.is_pinned(i)]
+    pinned = [i for i in registry.clauses() if registry.is_standard(i) and registry.is_pinned(i)]
+    st.caption(f"Standards sections pinned: {len(pinned)}; not yet pinned: {len(unpinned)} "
+               "(registry/clauses.yaml; pin with scripts/find_clause.py)")
 
 tab_inbox, tab_review, tab_history, tab_audit, tab_about = st.tabs(
     ["1. Inbox", "2. Review queue", "3. Hydrant history", "4. Audit log", "About and limits"])
@@ -105,10 +106,15 @@ def findings_view(findings: list[dict]):
     for f in sorted(findings, key=lambda x: ["escalate", "flag", "info"].index(x["level"])):
         st.markdown(f"{icon[f['level']]} **{f['code']}**: {f['message']}  \n<small>Cited: {f['citation']}</small>",
                     unsafe_allow_html=True)
-        sp = f.get("supporting_passage")
-        if sp:
-            with st.expander(f"Supporting passage: {sp['source']} p. {sp['page']}"):
-                st.write(sp["snippet"])
+        # Pinned passages only: exact section, page and a short quote from the licensed standard.
+        quotes = f.get("quotes")
+        if quotes is None:  # records staged before pinned citations: recompute from the registry
+            quotes = registry.pinned_quotes(f.get("clause_ids") or [f["clause_id"]])
+        for q in quotes:
+            with st.expander(f"Standard: {q['citation']}"):
+                st.markdown(f"> {q['quote']}")
+                if q.get("pdf_page"):
+                    st.caption(f"PDF page {q['pdf_page']} of your copy in standards/.")
 
 
 # ------------------------------------------------------------------ 1. inbox
@@ -283,6 +289,11 @@ with tab_about:
     ]:
         st.markdown(f"- {x}")
     st.subheader("Clause registry")
-    st.dataframe(pd.DataFrame([{"ID": c["id"], "Source": c["source"], "Clause": c.get("clause"), "Page": c.get("page"),
-                                "Verified": c.get("verified"), "Rule (paraphrase)": c["paraphrase"]}
+    st.caption("Standards entries are cited only when pinned to an exact section, page and quote from the "
+               "licensed copy. Utility-practice entries are this project's own rules.")
+    st.dataframe(pd.DataFrame([{"ID": c["id"], "Source": c["source"] + (f" ({c['edition']})" if c.get("edition") not in (None, "TBD") else ""),
+                                "Section": c.get("section") or "", "Page": c.get("page") or "",
+                                "Pinned": registry.is_pinned(c["id"]) if registry.is_standard(c["id"]) else None,
+                                "Quote": " ".join((c.get("quote") or "").split()),
+                                "Rule (paraphrase)": " ".join(c["paraphrase"].split())}
                                for c in registry.clauses().values()]), hide_index=True, width="stretch")

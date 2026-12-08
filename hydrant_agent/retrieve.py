@@ -63,14 +63,3 @@ def search(query: str, k: int = 3, kind: str | None = None) -> list[dict]:
         if len(out) == k:
             break
     return out
-
-
-def supporting_passage(clause_id: str) -> dict | None:
-    """Best matching page in the user's copy of the clause's source document, to help verify the citation."""
-    c = registry.get(clause_id)
-    if c["source"].startswith("Utility"):
-        return None
-    src = c["source"].replace("AWWA ", "").replace(" ", "").lower()
-    hits = [h for h in search(c["paraphrase"], k=10, kind="standard")
-            if src in h["source"].replace(" ", "").replace("_", "").lower()]
-    return hits[0] if hits else None
