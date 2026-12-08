@@ -70,19 +70,47 @@ tab_inbox, tab_review, tab_history, tab_audit, tab_about = st.tabs(
 
 
 # ------------------------------------------------------------------ helpers
-def curve_chart(curves: list[tuple[str, list[dict]]], rating_psi: float | None = None):
-    rows = [{"series": name, **p} for name, pts in curves for p in pts]
-    df = pd.DataFrame(rows)
-    base = alt.Chart(df).mark_line(point=False).encode(
-        x=alt.X("flow_gpm:Q", title="Flow (gpm)"),
-        y=alt.Y("residual_psi:Q", title="Residual pressure (psi)", scale=alt.Scale(zero=True)),
-        color=alt.Color("series:N", title=None), tooltip=["series", alt.Tooltip("flow_gpm:Q", format=",.0f"),
-                                                        "residual_psi"])
-    layers = [base]
+def curve_chart(curves: list[tuple[str, list[dict]]], rating_psi: float | None = None,
+                markers: list[dict] | None = None):
+    """Interactive pressure-flow curve: a hover line follows the cursor and shows flow and pressure, with
+    labeled markers for the measured test point and the rating point (like the original calculator)."""
+    df = pd.DataFrame([{"series": name, **p} for name, pts in curves for p in pts])
+    df["label"] = df.apply(lambda r: f"{r.flow_gpm:,.0f} gpm, {r.residual_psi:.1f} psi", axis=1)
+    x = alt.X("flow_gpm:Q", title="Flow (gpm)", axis=alt.Axis(format=",.0f", grid=True, gridDash=[3, 3]))
+    y = alt.Y("residual_psi:Q", title="Pressure (psi)", scale=alt.Scale(zero=True),
+              axis=alt.Axis(grid=True, gridDash=[3, 3]))
+    palette = ["#7cc142", "#8a8f98", "#b0b5bd", "#c9cdd3"]  # this test first, earlier tests in greys
+    series_scale = alt.Scale(domain=[n for n, _ in curves], range=palette[:len(curves)])
+    color = alt.Color("series:N", title=None, scale=series_scale, legend=alt.Legend(orient="bottom"))
+    nearest = alt.selection_point(nearest=True, on="pointerover", fields=["flow_gpm"], empty=False,
+                                  clear="pointerout")
+    no_tip = alt.value(None)
+    line = alt.Chart(df).mark_line(strokeWidth=2.5).encode(x=x, y=y, color=color, tooltip=no_tip)
+    selectors = alt.Chart(df).mark_point(opacity=0).encode(x=x, y=y, tooltip=no_tip).add_params(nearest)
+    rule = alt.Chart(df).mark_rule(color="#9aa0a6").encode(x=x).transform_filter(nearest)
+    dot = (alt.Chart(df).mark_circle(size=60)
+           .encode(x=x, y=y, color=alt.Color("series:N", scale=series_scale, legend=None), tooltip=no_tip)
+           .transform_filter(nearest))
+    text = (alt.Chart(df).mark_text(align="left", dx=10, dy=-12, fontSize=13, fontWeight=600)
+            .encode(x=x, y=y, text="label:N", tooltip=no_tip).transform_filter(nearest))
+    layers = [line, selectors, rule, dot, text]
     if rating_psi:
-        layers.append(alt.Chart(pd.DataFrame({"y": [rating_psi]})).mark_rule(strokeDash=[4, 4], color="gray")
-                      .encode(y="y:Q"))
-    return alt.layer(*layers).properties(height=320)
+        layers.append(alt.Chart(pd.DataFrame({"y": [rating_psi]}))
+                      .mark_rule(strokeDash=[4, 4], color="#c0c4ca").encode(y="y:Q"))
+    if markers:
+        mk = pd.DataFrame(markers)
+        mk["legend"] = mk.apply(lambda r: f"{r.kind} ({r.flow_gpm:,.0f} gpm, {r.residual_psi:g} psi)", axis=1)
+        mk["color"] = ["#5b9a3c", "#e03131"][:len(mk)]
+        pts = alt.Chart(mk).mark_circle(size=150, stroke="#222", strokeWidth=1, opacity=1).encode(
+            x="flow_gpm:Q", y="residual_psi:Q", color=alt.Color("color:N", scale=None),
+            tooltip=[alt.Tooltip("legend:N", title="Point")])
+        def marker_label(kind: str, align: str, dx: int):
+            return (alt.Chart(mk[mk["kind"] == kind]).mark_text(align=align, dx=dx, dy=-14, fontSize=12)
+                    .encode(x="flow_gpm:Q", y="residual_psi:Q", text="legend:N",
+                            color=alt.Color("color:N", scale=None)))
+        layers += [pts, marker_label("Measured", "left", 12), marker_label("Rating", "right", -12)]
+    return (alt.layer(*layers).resolve_scale(color="independent")
+            .properties(height=380, title=alt.TitleParams("Pressure-flow curve", fontSize=15)))
 
 
 def show_original(source_id: int, key: str):
@@ -191,7 +219,12 @@ with tab_review:
                         if prior:
                             curves.append((f"Prior {prior['test_date']}", calcs.flow_pressure_curve(
                                 prior["total_flow_gpm"], prior["static_psi"], prior["residual_psi"])))
-                    st.altair_chart(curve_chart(curves, r["rating_psi"]), width="stretch")
+                    f_ = p["fields"]
+                    curves[0] = ("This test", calcs.flow_pressure_curve(r["total_flow_gpm"], f_["static_psi"],
+                                                                        f_["residual_psi"], step_psi=0.5))
+                    mk = [{"kind": "Measured", "flow_gpm": r["total_flow_gpm"], "residual_psi": f_["residual_psi"]},
+                          {"kind": "Rating", "flow_gpm": r["flow_at_rating_gpm"], "residual_psi": r["rating_psi"]}]
+                    st.altair_chart(curve_chart(curves, r["rating_psi"], mk), width="stretch")
                 findings_view(findings)
             st.caption("Agent steps: " + " → ".join(p.get("tool_trace", [])))
             html = report.render_draft_report(s, hyd, store.source(s["source_id"]))
@@ -241,8 +274,8 @@ with tab_history:
                 tooltip=["date:T", alt.Tooltip("Flow at rating (gpm):Q", format=",.0f")]).properties(height=280),
                 width="stretch")
         with c2:
-            curves = [(t["test_date"], calcs.flow_pressure_curve(t["total_flow_gpm"], t["static_psi"], t["residual_psi"]))
-                      for t in hist]
+            curves = [(t["test_date"], calcs.flow_pressure_curve(t["total_flow_gpm"], t["static_psi"], t["residual_psi"],
+                                                                  step_psi=0.5)) for t in hist]
             st.altair_chart(curve_chart(curves, hist[0]["rating_psi"]), width="stretch")
         for t in hist:
             if t["source_id"]:
@@ -295,7 +328,7 @@ with tab_about:
     st.caption("Standards entries are cited only when pinned to an exact section, page and quote from the "
                "licensed copy. Utility-practice entries are this project's own rules.")
     st.dataframe(pd.DataFrame([{"ID": c["id"], "Source": c["source"] + (f" ({c['edition']})" if c.get("edition") not in (None, "TBD") else ""),
-                                "Section": c.get("section") or "", "Page": c.get("page") or "",
+                                "Section": c.get("section") or "", "Page": str(c.get("page") or ""),
                                 "Pinned": registry.is_pinned(c["id"]) if registry.is_standard(c["id"]) else None,
                                 "Quote": " ".join((c.get("quote") or "").split()),
                                 "Rule (paraphrase)": " ".join(c["paraphrase"].split())}
