@@ -46,7 +46,13 @@ def main() -> None:
         return
     hits = 0
     for pdf in pdfs:
-        for n, page in enumerate(PdfReader(str(pdf)).pages, 1):
+        try:
+            pages = list(PdfReader(str(pdf)).pages)
+        except Exception as e:  # e.g. AES-protected PDF without the cryptography package
+            print(f"\n!!! Could not open {pdf.name}: {e}")
+            print("    If it mentions 'cryptography', run: pip install cryptography")
+            continue
+        for n, page in enumerate(pages, 1):
             text = page.extract_text() or ""
             flat = " ".join(text.split())
             for m in pat.finditer(flat):

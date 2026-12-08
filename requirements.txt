@@ -7,3 +7,4 @@ openai>=1.40
 rank_bm25>=0.2.2
 pandas>=2
 pytest>=8
+cryptography>=3.1        # reads AES-protected PDFs (some AWWA manuals)
