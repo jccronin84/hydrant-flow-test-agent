@@ -79,19 +79,24 @@ def curve_chart(curves: list[tuple[str, list[dict]]], rating_psi: float | None =
     x = alt.X("flow_gpm:Q", title="Flow (gpm)", axis=alt.Axis(format=",.0f", grid=True, gridDash=[3, 3]))
     y = alt.Y("residual_psi:Q", title="Pressure (psi)", scale=alt.Scale(zero=True),
               axis=alt.Axis(grid=True, gridDash=[3, 3]))
-    palette = ["#7cc142", "#8a8f98", "#b0b5bd", "#c9cdd3"]  # this test first, earlier tests in greys
-    series_scale = alt.Scale(domain=[n for n, _ in curves], range=palette[:len(curves)])
+    # The first series is the highlighted one (green); every other series is a quiet grey line.
+    names = [n for n, _ in curves]
+    series_scale = alt.Scale(domain=names, range=["#7cc142"] + ["#a9aeb6"] * (len(names) - 1))
+    focus = df[df["series"] == names[0]]
     color = alt.Color("series:N", title=None, scale=series_scale, legend=alt.Legend(orient="bottom"))
     nearest = alt.selection_point(nearest=True, on="pointerover", fields=["flow_gpm"], empty=False,
                                   clear="pointerout")
     no_tip = alt.value(None)
-    line = alt.Chart(df).mark_line(strokeWidth=2.5).encode(x=x, y=y, color=color, tooltip=no_tip)
-    selectors = alt.Chart(df).mark_point(opacity=0).encode(x=x, y=y, tooltip=no_tip).add_params(nearest)
-    rule = alt.Chart(df).mark_rule(color="#9aa0a6").encode(x=x).transform_filter(nearest)
-    dot = (alt.Chart(df).mark_circle(size=60)
+    line = alt.Chart(df).mark_line().encode(
+        x=x, y=y, color=color, tooltip=no_tip,
+        strokeWidth=alt.condition(alt.datum.series == names[0], alt.value(2.8), alt.value(1.5)))
+    # hover reads only the highlighted series, so labels never stack when tests overlap
+    selectors = alt.Chart(focus).mark_point(opacity=0).encode(x=x, y=y, tooltip=no_tip).add_params(nearest)
+    rule = alt.Chart(focus).mark_rule(color="#9aa0a6").encode(x=x).transform_filter(nearest)
+    dot = (alt.Chart(focus).mark_circle(size=60)
            .encode(x=x, y=y, color=alt.Color("series:N", scale=series_scale, legend=None), tooltip=no_tip)
            .transform_filter(nearest))
-    text = (alt.Chart(df).mark_text(align="left", dx=10, dy=-12, fontSize=13, fontWeight=600)
+    text = (alt.Chart(focus).mark_text(align="left", dx=10, dy=-12, fontSize=13, fontWeight=600)
             .encode(x=x, y=y, text="label:N", tooltip=no_tip).transform_filter(nearest))
     layers = [line, selectors, rule, dot, text]
     if rating_psi:
@@ -104,11 +109,12 @@ def curve_chart(curves: list[tuple[str, list[dict]]], rating_psi: float | None =
         pts = alt.Chart(mk).mark_circle(size=150, stroke="#222", strokeWidth=1, opacity=1).encode(
             x="flow_gpm:Q", y="residual_psi:Q", color=alt.Color("color:N", scale=None),
             tooltip=[alt.Tooltip("legend:N", title="Point")])
-        def marker_label(kind: str, align: str, dx: int):
-            return (alt.Chart(mk[mk["kind"] == kind]).mark_text(align=align, dx=dx, dy=-14, fontSize=12)
+        def marker_label(kind: str, align: str, dx: int, dy: int):
+            return (alt.Chart(mk[mk["kind"] == kind]).mark_text(align=align, dx=dx, dy=dy, fontSize=12)
                     .encode(x="flow_gpm:Q", y="residual_psi:Q", text="legend:N",
                             color=alt.Color("color:N", scale=None)))
-        layers += [pts, marker_label("Measured", "left", 12), marker_label("Rating", "right", -12)]
+        # below-left of the measured point and above-left of the rating point: clear of the hover label
+        layers += [pts, marker_label("Measured", "right", -12, 18), marker_label("Rating", "right", -12, -14)]
     return (alt.layer(*layers).resolve_scale(color="independent")
             .properties(height=380, title=alt.TitleParams("Pressure-flow curve", fontSize=15)))
 
@@ -274,9 +280,18 @@ with tab_history:
                 tooltip=["date:T", alt.Tooltip("Flow at rating (gpm):Q", format=",.0f")]).properties(height=280),
                 width="stretch")
         with c2:
-            curves = [(t["test_date"], calcs.flow_pressure_curve(t["total_flow_gpm"], t["static_psi"], t["residual_psi"],
-                                                                  step_psi=0.5)) for t in hist]
-            st.altair_chart(curve_chart(curves, hist[0]["rating_psi"]), width="stretch")
+            opts = {f"{t['test_date']} · {t['tester_org'] or ''} (test #{t['test_id']})": t for t in hist}
+            pick = st.selectbox("Highlight test", list(opts), index=0,
+                                help="The highlighted test gets the hover readout and labeled points; "
+                                     "other tests are shown as grey lines for comparison.")
+            sel = opts[pick]
+            others = [t for t in hist if t["test_id"] != sel["test_id"]]
+            curves = [(f"{t['test_date']} (#{t['test_id']})",
+                       calcs.flow_pressure_curve(t["total_flow_gpm"], t["static_psi"], t["residual_psi"], step_psi=0.5))
+                      for t in [sel] + others]
+            mk = [{"kind": "Measured", "flow_gpm": sel["total_flow_gpm"], "residual_psi": sel["residual_psi"]},
+                  {"kind": "Rating", "flow_gpm": sel["flow_at_rating_gpm"], "residual_psi": sel["rating_psi"]}]
+            st.altair_chart(curve_chart(curves, sel["rating_psi"], mk), width="stretch")
         for t in hist:
             if t["source_id"]:
                 st.markdown(f"**{t['test_date']}**")
