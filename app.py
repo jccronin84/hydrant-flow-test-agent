@@ -12,7 +12,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from hydrant_agent import calcs, ingest, llm, registry, report, retrieve
+from hydrant_agent import calcs, ingest, llm, registry, report, retrieve, summary
 from hydrant_agent.agent import Agent
 from hydrant_agent.connectors.cmms import CMMSExport
 from hydrant_agent.connectors.gis import GISLayer
@@ -114,7 +114,12 @@ def curve_chart(curves: list[tuple[str, list[dict]]], rating_psi: float | None =
                     .encode(x="flow_gpm:Q", y="residual_psi:Q", text="legend:N",
                             color=alt.Color("color:N", scale=None)))
         # below-left of the measured point and above-left of the rating point: clear of the hover label
-        layers += [pts, marker_label("Measured", "right", -12, 18), marker_label("Rating", "right", -12, -14)]
+        xmax = float(df["flow_gpm"].max()) or 1.0
+        def side(kind: str, dy: int):  # keep labels inside the plot: right of points near the left edge
+            row = mk[mk["kind"] == kind]
+            near_left = len(row) and float(row["flow_gpm"].iloc[0]) < 0.35 * xmax
+            return marker_label(kind, "left", 12, dy) if near_left else marker_label(kind, "right", -12, dy)
+        layers += [pts, side("Measured", 18), side("Rating", -14)]
     return (alt.layer(*layers).resolve_scale(color="independent")
             .properties(height=380, title=alt.TitleParams("Pressure-flow curve", fontSize=15)))
 
@@ -135,21 +140,33 @@ def show_original(source_id: int, key: str):
         st.download_button("Download original", p.read_bytes(), file_name=src["original_name"], key=f"dl-{key}")
 
 
-def findings_view(findings: list[dict]):
-    icon = {"escalate": "🛑", "flag": "⚠️", "info": "ℹ️"}
-    for f in sorted(findings, key=lambda x: ["escalate", "flag", "info"].index(x["level"])):
-        st.markdown(f"{icon[f['level']]} **{f['code']}**: {f['message']}  \n<small>Cited: {f['citation']}</small>",
-                    unsafe_allow_html=True)
-        # Pinned passages only: exact section, page and a short quote from the licensed standard.
-        quotes = f.get("quotes")
-        if quotes is None:  # records staged before pinned citations: recompute from the registry
-            quotes = registry.pinned_quotes(f.get("clause_ids") or [f["clause_id"]])
-        for q in quotes:
-            with st.expander(f"Standard: {q['citation']}"):
-                st.markdown(f"> {q['quote']}")
-                if q.get("pdf_page"):
-                    st.caption(f"PDF page {q['pdf_page']} of your copy in standards/.")
+def finding_line(f: dict):
+    icon = {"escalate": "🛑", "flag": "⚠️", "info": "ℹ️"}[f["level"]]
+    st.markdown(f"{icon} **{f['message']}**  \n<small>{summary.short_cite(f)} · {f['code']}</small>",
+                unsafe_allow_html=True)
 
+
+def findings_view(findings: list[dict], key: str):
+    """Flags and escalations up front, one plain citation each, the standard's words a click away.
+    Routine notes and the full citation list are collapsed."""
+    issues, details = summary.split_findings(findings)
+    if issues:
+        st.markdown("**Issues to review**")
+    for f in issues:
+        finding_line(f)
+        q = summary.primary_quote(f)
+        if q:
+            with st.expander(f"What the standard says: {q['citation']}"):
+                st.markdown(f"> {q['quote']}")
+    with st.expander(f"Details: {len(details)} note(s) and all references"):
+        for f in details:
+            finding_line(f)
+        refs = summary.references(findings)
+        if refs:
+            st.markdown("**References cited in this record**")
+            for q in refs:
+                st.markdown(f"- {q['citation']}: \u201c{q['quote']}\u201d")
+        st.caption("Every finding, with all of its citations, is also kept in the audit log.")
 
 # ------------------------------------------------------------------ 1. inbox
 with tab_inbox:
@@ -198,40 +215,41 @@ with tab_review:
                  f"#{s['stage_id']} · {s['residual_hydrant_id'] or 'unidentified hydrant'} · {f.get('test_date') or ''}"
                  f" · {f.get('tester_org') or ''}")
         with st.expander(label, expanded=False):
+            v = summary.verdict(findings)
+            box = {"escalate": st.error, "flag": st.warning, "ok": st.success}[v["key"]]
+            box(f"{v['icon']} **{v['label']}.** {v['note']}")
             c1, c2 = st.columns([1, 1])
             with c1:
-                st.markdown("**Extracted fields** (" + p["extraction"].get("method", "") + ")")
-                st.json(f, expanded=False)
-                if hyd:
-                    st.markdown(f"**GIS:** {hyd['hydrant_id']} · {hyd['address']} · {hyd['main_diameter_in']}-in main"
-                                f" · {hyd['pressure_zone']}")
-                st.markdown("**CMMS:** " + (f"{p['work_order']['WO_NUMBER']} ({p['work_order']['ACTIVITY']}, "
-                                            f"{p['work_order']['STATUS']})" if p.get("work_order") else "no matching work order"))
-                if r:
-                    rounded = r.get("flow_at_rating_rounded_gpm") or calcs.round_nfpa291(r["flow_at_rating_gpm"])
-                    st.metric("Available flow at %g psi residual (NFPA 291 rounding)" % r["rating_psi"],
-                              f"{rounded:,.0f} gpm",
-                              help=f"Computed {r['flow_at_rating_gpm']:,.0f} gpm in hydrant_agent/calcs.py; reported to the "
-                                   "nearest 100 gpm (1,000 gpm or more) or 50 gpm per NFPA 291 4.10.2.3.")
-                    st.caption(f"Test flow {r['total_flow_gpm']:,.0f} gpm · drop {r['pressure_drop_psi']:g} psi "
-                               f"({r['pressure_drop_pct']:.1f}%)")
+                rows = summary.hydraulic_rows(p)
+                if rows:
+                    st.markdown("**Hydraulic summary** (computed in hydrant_agent/calcs.py)")
+                    st.dataframe(pd.DataFrame(rows, columns=["Item", "Value", "Note"]), hide_index=True,
+                                 width="stretch")
+                else:
+                    st.markdown("**No result computed.** The submission needs a person; see the issues.")
+                gis_txt = (f"{hyd['hydrant_id']} · {hyd['address']} · {hyd['main_diameter_in']}-in main · "
+                       f"{hyd['pressure_zone']}" if hyd else "not matched")
+                wo = (f"{p['work_order']['WO_NUMBER']} ({p['work_order']['STATUS']})" if p.get("work_order")
+                      else "no matching work order")
+                st.caption(f"GIS: {gis_txt}  \nCMMS: {wo}  \nFlow hydrant(s): "
+                           f"{', '.join(f.get('flow_hydrant_ids') or []) or 'not stated'}")
                 show_original(s["source_id"], f"r{s['stage_id']}")
+                with st.expander("Extracted fields (" + p["extraction"].get("method", "") + ")"):
+                    st.json(f, expanded=True)
             with c2:
                 if p.get("curve"):
-                    curves = [("This test", p["curve"])]
+                    curves = [("This test", calcs.flow_pressure_curve(r["total_flow_gpm"], f["static_psi"],
+                                                                      f["residual_psi"], step_psi=0.5))]
                     if p.get("prior_test"):
                         prior = next((t for t in store.history(s["residual_hydrant_id"])
                                       if t["test_id"] == p["prior_test"]["test_id"]), None)
                         if prior:
                             curves.append((f"Prior {prior['test_date']}", calcs.flow_pressure_curve(
-                                prior["total_flow_gpm"], prior["static_psi"], prior["residual_psi"])))
-                    f_ = p["fields"]
-                    curves[0] = ("This test", calcs.flow_pressure_curve(r["total_flow_gpm"], f_["static_psi"],
-                                                                        f_["residual_psi"], step_psi=0.5))
-                    mk = [{"kind": "Measured", "flow_gpm": r["total_flow_gpm"], "residual_psi": f_["residual_psi"]},
+                                prior["total_flow_gpm"], prior["static_psi"], prior["residual_psi"], step_psi=0.5)))
+                    mk = [{"kind": "Measured", "flow_gpm": r["total_flow_gpm"], "residual_psi": f["residual_psi"]},
                           {"kind": "Rating", "flow_gpm": r["flow_at_rating_gpm"], "residual_psi": r["rating_psi"]}]
                     st.altair_chart(curve_chart(curves, r["rating_psi"], mk), width="stretch")
-                findings_view(findings)
+                findings_view(findings, f"r{s['stage_id']}")
             st.caption("Agent steps: " + " → ".join(p.get("tool_trace", [])))
             html = report.render_draft_report(s, hyd, store.source(s["source_id"]))
             st.download_button("Download DRAFT report (HTML)", html, file_name=f"DRAFT_flow_test_{s['stage_id']}.html",

@@ -20,7 +20,7 @@ CIVE 580C8 Final Project (Option 6). Solo. Draft 2026-12-06.
 ### What it does NOT do (goes in the README, the adoption brief and the presentation)
 - No scanned or handwritten forms (no vision model).
 - No hydraulic modeling. It projects a single test using the NFPA 291 0.54 exponent and doesn't account for system demand, time of day or tank levels.
-- No elevation correction between the residual and flow hydrants.
+- No elevation correction between the test and flow hydrants.
 - No final fire-flow letters, signatures or sending.
 - No map view yet; the data model is designed for one (section 3).
 - Extraction quality depends on the model. The small local model can misread unusual email phrasing, which is why every record goes through human approval.
@@ -59,7 +59,7 @@ hydrant-flow-test-agent/
 
 **Link to original.** Every test record stores `source_id`. The source table keeps the file path and SHA-256 hash, so the UI can show or download the original email, PDF or CSV, and the hash shows it hasn't been changed.
 
-**Map-ready.** Everything is keyed on the residual hydrant's `hydrant_id`, and the GIS layer has lat/lon. A later map page just reads `hydrants.geojson` and joins it to `tests`. No schema change is needed.
+**Map-ready.** Everything is keyed on the test hydrant's `hydrant_id`, and the GIS layer has lat/lon. A later map page just reads `hydrants.geojson` and joins it to `tests`. No schema change is needed.
 
 ## 3. Data model (SQLite)
 
