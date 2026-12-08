@@ -1,5 +1,25 @@
 # Backlog
 
+## Future: project version for consulting engineers (Jon, 2026-12-08)
+
+**Idea.** Adapt the app from a utility's hydrant test log to a consultant's project file. Consultants often
+test the same hydrants several times over a project that runs months or years, as the development is built,
+off-site improvements go in, or operations change. Jon thinks this may be more useful to his company than the
+utility version. Not started; recorded for later.
+
+**What it would need.**
+- A project as the unit of work: a project ID on every record, a hydrant can belong to several projects, and a
+  per-project log of the relevant tests in date order with the change since the previous test.
+- A one-page project summary for memo appendices and clients: the hydrants, each test's static, residual,
+  flow and available flow at 20 psi, and the pressure-flow curves over time. Still marked DRAFT until a
+  named engineer approves it.
+- Third-party forms: keep the original file (already hashed), and let the engineer mark a source as usable or
+  not usable, with a reason (for example, a cryptic form with no pitot reading or outlet size).
+- Hydrant identity without the client's GIS: match by the client's ID, an address or coordinates, and keep the
+  test hydrant key so the map view still works.
+- Same boundaries: the agent stages, the engineer approves into the project log. Real client data stays local
+  (local model), and the class version stays synthetic.
+
 ## Tonight (2026-12-07): make the standards support trustworthy
 
 **Problem (Jon's review, 2026-12-07 morning).** The "Supporting passage" shown under a finding is often not
