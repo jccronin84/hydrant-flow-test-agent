@@ -174,8 +174,11 @@ with tab_review:
                 st.markdown("**CMMS:** " + (f"{p['work_order']['WO_NUMBER']} ({p['work_order']['ACTIVITY']}, "
                                             f"{p['work_order']['STATUS']})" if p.get("work_order") else "no matching work order"))
                 if r:
-                    st.metric("Available flow at %g psi residual" % r["rating_psi"], f"{r['flow_at_rating_gpm']:,.0f} gpm",
-                              help="Computed in hydrant_agent/calcs.py (NFPA 291 method)")
+                    rounded = r.get("flow_at_rating_rounded_gpm") or calcs.round_nfpa291(r["flow_at_rating_gpm"])
+                    st.metric("Available flow at %g psi residual (NFPA 291 rounding)" % r["rating_psi"],
+                              f"{rounded:,.0f} gpm",
+                              help=f"Computed {r['flow_at_rating_gpm']:,.0f} gpm in hydrant_agent/calcs.py; reported to the "
+                                   "nearest 100 gpm (1,000 gpm or more) or 50 gpm per NFPA 291 4.10.2.3.")
                     st.caption(f"Test flow {r['total_flow_gpm']:,.0f} gpm · drop {r['pressure_drop_psi']:g} psi "
                                f"({r['pressure_drop_pct']:.1f}%)")
                 show_original(s["source_id"], f"r{s['stage_id']}")

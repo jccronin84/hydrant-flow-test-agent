@@ -92,44 +92,87 @@ clauses:
       the test can be repeated immediately.
     paraphrase: Testers should calculate the flow in the field so an erroneous test can be repeated at once.
 
-  # ------------------------------------------------------------------ NFPA 291 (to pin)
-  - id: NFPA291-PROJECTION
-    source: NFPA 291
-    edition: 2019
-    section: TBD
-    page: null
-    pdf_page: null
-    verified: false
-    quote: null
-    paraphrase: >-
-      Flow available at a chosen residual pressure is projected from the test flow using the ratio of
-      pressure drops raised to the 0.54 power.
-    value: 0.54
-
+  # ------------------------------------------------------------------ NFPA 291 (2019, pinned 2026-12-07)
   - id: NFPA291-RATING-PRESSURE
     source: NFPA 291
     edition: 2019
-    section: TBD
-    page: null
-    pdf_page: null
-    verified: false
-    quote: null
+    section: 4.1 Rating Pressure, 4.1.1-4.1.2
+    page: 291-8
+    pdf_page: 11
+    verified: true
+    quote: >-
+      4.1.1 ... the ratings should be based on a residual pressure of 20 psi (1.4 bar) for all hydrants having
+      a static pressure in excess of 40 psi (2.7 bar). 4.1.2 Hydrants having a static pressure of less than
+      40 psi (2.7 bar) should be rated at one-half of the static pressure.
     paraphrase: >-
-      Available flow is reported at a 20 psi residual pressure. Where static pressure is low, the source
-      calculator reports at half of static instead (applied when static is below 40 psi).
+      Available flow is rated at 20 psi residual when static exceeds 40 psi, and at half of static when static
+      is below 40 psi.
     value: 20
 
-  - id: NFPA291-MIN-DROP
+  - id: NFPA291-MIN-RESIDUAL
     source: NFPA 291
     edition: 2019
-    section: TBD
-    page: null
-    pdf_page: null
-    verified: false
-    quote: null
+    section: 4.1 Rating Pressure, 4.1.3
+    page: 291-8
+    pdf_page: 11
+    verified: true
+    quote: >-
+      It is generally recommended that a minimum residual pressure of 20 psi (1.4 bar) should be maintained at
+      hydrants when delivering the fire flow.
+    paraphrase: A minimum residual of 20 psi should be maintained at hydrants while delivering fire flow.
+    value: 20
+
+  - id: NFPA291-ORDINARY-DEMAND
+    source: NFPA 291
+    edition: 2019
+    section: 4.2 Procedure, 4.2.1
+    page: 291-8
+    pdf_page: 11
+    verified: true
+    quote: Tests should be made during a period of ordinary demand.
+    paraphrase: Flow tests are made during ordinary demand, so results depend on system conditions at test time.
+
+  - id: NFPA291-PITOT-RANGE
+    source: NFPA 291
+    edition: 2019
+    section: 4.6 Pitot readings, 4.6.6-4.6.7
+    page: 291-9
+    pdf_page: 12
+    verified: true
+    quote: >-
+      4.6.6 Pitot readings of less than 10 psi (0.7 bar) and more than 30 psi (2.1 bar) should be avoided, if
+      possible. 4.6.7 Opening additional hydrant outlets will aid in controlling the pitot reading.
+    paraphrase: Keep pitot readings between 10 and 30 psi where possible; open more outlets to control them.
+    value: [10, 30]
+
+  - id: NFPA291-PROJECTION
+    source: NFPA 291
+    edition: 2019
+    section: 4.10 Calculation of results, 4.10.2.4 (Equation 4.10.1.2)
+    page: 291-10
+    pdf_page: 13
+    verified: true
+    quote: >-
+      The values of hr 0.54 and hf 0.54 (determined from the table) and the value of QF are inserted in
+      Equation 4.10.1.2, and the equation solved for QR.
     paraphrase: >-
-      For reliable projection, the test should lower the residual pressure by at least 10 psi below static.
-    value: 10
+      Flow available at the rating pressure is projected from the test flow using the ratio of pressure drops
+      raised to the 0.54 power (Equation 4.10.1.2).
+    value: 0.54
+
+  - id: NFPA291-ROUNDING
+    source: NFPA 291
+    edition: 2019
+    section: 4.10 Calculation of results, 4.10.2.3
+    page: 291-10
+    pdf_page: 13
+    verified: true
+    quote: >-
+      Results are usually carried to the nearest 100 gpm (380 L/min) for discharges of 1000 gpm (3800 L/min)
+      or more, and to the nearest 50 gpm (190 L/min) for smaller discharges, which is as close as can be
+      justified by the degree of accuracy of the field observations.
+    paraphrase: Report results to the nearest 100 gpm (1,000 gpm or more) or nearest 50 gpm (below 1,000 gpm).
+    value: [1000, 100, 50]
 
   # ------------------------------------------------------------------ AWWA M31, M32 (to pin)
   - id: M31-FIRE-FLOW-RESIDUAL

@@ -73,3 +73,11 @@ def test_computed_flow_preferred_when_both_given():
     res = calcs.compute_test(46, 36, [calcs.OutletInput(2.5, 20, 0.9, reported_flow_gpm=750)])
     assert res.outlet_flow_basis == ["computed"]
     assert calcs.pct_difference(res.outlet_flows_gpm[0], 750) == pytest.approx(0.05, abs=0.01)
+
+
+def test_nfpa291_rounding():
+    assert calcs.round_nfpa291(2243.0) == 2200      # 1,000 gpm or more: nearest 100
+    assert calcs.round_nfpa291(1257.1) == 1300
+    assert calcs.round_nfpa291(980.0) == 1000       # below 1,000: nearest 50
+    assert calcs.round_nfpa291(912.0) == 900
+    assert calcs.compute_test(46, 36, [calcs.OutletInput(2.5, 20, 0.9)]).flow_at_rating_rounded_gpm == 1300

@@ -51,7 +51,8 @@ def render_draft_report(staged: dict, hydrant: dict | None, source: dict | None)
         out.append(f"<tr><td>Total test flow</td><td><b>{r['total_flow_gpm']:,.0f} gpm</b></td></tr>"
                    f"<tr><td>Pressure drop</td><td>{r['pressure_drop_psi']:g} psi ({r['pressure_drop_pct']:.1f}%)</td></tr>"
                    f"<tr><td>Available flow at {r['rating_psi']:g} psi residual</td>"
-                   f"<td><b>{r['flow_at_rating_gpm']:,.0f} gpm</b></td></tr></table>")
+                   f"<td><b>{r.get('flow_at_rating_rounded_gpm') or r['flow_at_rating_gpm']:,.0f} gpm</b> "
+                   f"(computed {r['flow_at_rating_gpm']:,.0f} gpm; rounded per NFPA 291 4.10.2.3)</td></tr></table>")
     else:
         out.append("<p><b>No result computed.</b> The submission needs a person (see findings).</p>")
     out.append("<h3>Findings</h3><ul>")

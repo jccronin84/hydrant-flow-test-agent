@@ -42,7 +42,10 @@ whole pages in recorded demos; pinned quotes avoid this.
 - Keyword "supporting passages" removed. Standards are shown only when pinned (section, page, short quote).
 - AWWA M17 pinned (6 entries, Ch. 6, p. 52-53). Search tool: scripts/find_clause.py.
 - tests/test_citations.py: every cited ID exists; verified standards are fully pinned; unpinned ones show no quote.
-- Still to pin: NFPA 291 (projection, 20 psi rating, 10 psi drop), AWWA M31 (20 psi residual), AWWA M32.
+- NFPA 291 (2019) pinned: 4.1.1-4.1.3 rating and minimum residual, 4.2.1 ordinary demand, 4.6.6-4.6.7 pitot
+  range (new INFO_PITOT_RANGE), 4.10.2.3 rounding (available flow now reported to nearest 100/50 gpm), 4.10.2.4
+  projection. NFPA 291 does not state a 10 psi minimum drop; that rule is cited to M17 only.
+- Still to pin: AWWA M31 (20 psi residual), AWWA M32 (field tests and calibration).
 
 ## Done (2026-12-07 morning)
 - Audit log: runs are selected by original file name, then by test (hydrant and test date), not by run ID.

@@ -92,7 +92,7 @@ def post_calc_checks(ft: FieldTest, result: calcs.TestResult, hydrant: dict, pri
 
     low_drop = result.pressure_drop_psi < min_drop
     if low_drop:
-        out.append(_f("FLAG_LOW_DROP", "flag", ["M17-MIN-DROP", "NFPA291-MIN-DROP"],
+        out.append(_f("FLAG_LOW_DROP", "flag", "M17-MIN-DROP",
                       f"Pressure drop was {result.pressure_drop_psi:g} psi, below the {min_drop:g} psi minimum for a "
                       "reliable projection. The result is usable with caution; small gauge errors change it a lot."))
     main = hydrant.get("main_diameter_in") if hydrant else None
@@ -111,12 +111,12 @@ def post_calc_checks(ft: FieldTest, result: calcs.TestResult, hydrant: dict, pri
                           f"({prior['test_date']}, {prior['static_psi']:g} psi). Check for an operational change, a "
                           "new improvement, or a reading error."))
         pct = ch["flow_at_rating_change_pct"]
-        out.append(_f("INFO_HISTORY", "info", ["UTIL-TEST-HISTORY", "M32-FIELD-TEST-USE"],
+        out.append(_f("INFO_HISTORY", "info", ["UTIL-TEST-HISTORY", "NFPA291-ORDINARY-DEMAND", "M32-FIELD-TEST-USE"],
                       f"Compared with the last approved test on {prior['test_date']}: flow at "
                       f"{result.rating_psi:g} psi changed by {ch['flow_at_rating_change_gpm']:+,.0f} gpm"
                       f"{f' ({pct:+.0f}%)' if pct is not None else ''}."))
     else:
-        out.append(_f("INFO_HISTORY", "info", ["UTIL-TEST-HISTORY", "M32-FIELD-TEST-USE"],
+        out.append(_f("INFO_HISTORY", "info", ["UTIL-TEST-HISTORY", "NFPA291-ORDINARY-DEMAND", "M32-FIELD-TEST-USE"],
                       "No earlier approved test is on file for this hydrant."))
 
     tol = float(registry.value("UTIL-FLOW-CROSSCHECK"))
@@ -147,12 +147,20 @@ def post_calc_checks(ft: FieldTest, result: calcs.TestResult, hydrant: dict, pri
                           f"The tester's projected flow at {at:g} psi ({ft.reported_projected_flow_gpm:,.0f} gpm) agrees "
                           f"with the projection computed here ({mine:,.0f} gpm, {diff:+.1f}%)."))
 
+    lo, hi = registry.value("NFPA291-PITOT-RANGE")
+    out_of_range = [o.pitot_psi for o in ft.outlets if o.pitot_psi and not (lo <= o.pitot_psi <= hi)]
+    if out_of_range:
+        out.append(_f("INFO_PITOT_RANGE", "info", "NFPA291-PITOT-RANGE",
+                      f"Pitot reading(s) {', '.join(f'{p:g}' for p in out_of_range)} psi are outside the {lo}-{hi} psi "
+                      "range NFPA 291 recommends; opening additional outlets helps control the reading."))
+
     if any(o.coefficient is None and o.diameter_in and o.pitot_psi for o in ft.outlets):
         out.append(_f("INFO_DEFAULT_COEF", "info", "M17-OUTLET-COEFFICIENT",
                       f"Outlet coefficient was not stated for every outlet; {calcs.DEFAULT_OUTLET_COEFFICIENT} "
                       "(smooth, rounded) was used."))
-    out.append(_f("INFO_RATING", "info", ["NFPA291-RATING-PRESSURE", "M31-FIRE-FLOW-RESIDUAL"],
+    out.append(_f("INFO_RATING", "info", ["NFPA291-RATING-PRESSURE", "NFPA291-PROJECTION", "NFPA291-ROUNDING", "NFPA291-MIN-RESIDUAL", "M31-FIRE-FLOW-RESIDUAL"],
                   f"Available flow is reported at {result.rating_psi:g} psi residual: "
-                  f"{result.flow_at_rating_gpm:,.0f} gpm (test flow {result.total_flow_gpm:,.0f} gpm at "
+                  f"{result.flow_at_rating_gpm:,.0f} gpm, reported as {result.flow_at_rating_rounded_gpm:,.0f} gpm "
+                  f"(test flow {result.total_flow_gpm:,.0f} gpm at "
                   f"{ft.residual_psi:g} psi)."))
     return out

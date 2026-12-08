@@ -61,6 +61,12 @@ def projected_flow_gpm(test_flow_gpm: float, static_psi: float,
     return test_flow_gpm * (drop_target / drop_test) ** PROJECTION_EXPONENT
 
 
+def round_nfpa291(q_gpm: float) -> float:
+    """NFPA 291 4.10.2.3: nearest 100 gpm for 1,000 gpm or more, nearest 50 gpm below (registry NFPA291-ROUNDING)."""
+    step = 100 if q_gpm >= 1000 else 50
+    return float(round(q_gpm / step) * step)
+
+
 def pressure_drop_psi(static_psi: float, residual_psi: float) -> float:
     return static_psi - residual_psi
 
@@ -126,6 +132,7 @@ class TestResult:
     pressure_drop_pct: float
     rating_psi: float
     flow_at_rating_gpm: float
+    flow_at_rating_rounded_gpm: float = 0.0  # NFPA 291 4.10.2.3
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -144,7 +151,8 @@ def compute_test(static_psi: float, residual_psi: float, outlets: list[OutletInp
         pressure_drop_psi=pressure_drop_psi(static_psi, residual_psi),
         pressure_drop_pct=pressure_drop_pct(static_psi, residual_psi),
         rating_psi=rating,
-        flow_at_rating_gpm=projected_flow_gpm(q, static_psi, residual_psi, rating),
+        flow_at_rating_gpm=(qr := projected_flow_gpm(q, static_psi, residual_psi, rating)),
+        flow_at_rating_rounded_gpm=round_nfpa291(qr),
     )
 
 
