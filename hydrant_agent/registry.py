@@ -24,18 +24,26 @@ def value(clause_id: str):
     return clauses()[clause_id]["value"]
 
 
+def exists(clause_id: str) -> bool:
+    return clause_id in clauses()
+
+
 def is_standard(clause_id: str) -> bool:
-    return not get(clause_id)["source"].startswith("Utility")
+    return exists(clause_id) and not get(clause_id)["source"].startswith("Utility")
 
 
 def is_pinned(clause_id: str) -> bool:
     """A standards entry the engineer can rely on: verified, with section, page and a quote."""
+    if not exists(clause_id):
+        return False
     c = get(clause_id)
     return bool(c.get("verified") and c.get("section") not in (None, "TBD") and c.get("page") and c.get("quote"))
 
 
 def cite(clause_id: str) -> str:
     """Short citation, e.g. 'AWWA M17 (5th ed., 2016), Ch. 6 Flow Tests, step 3b, p. 53'."""
+    if not exists(clause_id):  # cited by a record staged before the registry changed
+        return f"[{clause_id}, retired citation]"
     c = get(clause_id)
     if not is_standard(clause_id):
         return f"{c['source']} [{clause_id}]"

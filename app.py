@@ -58,8 +58,8 @@ with st.sidebar:
         st.warning("No model available: using the regex baseline extractor in planned mode.")
         mode = "planned"
     st.divider()
-    n_std = retrieve.standards_indexed()
-    st.caption(f"Standards pages indexed: {n_std}" + ("" if n_std else " (add your licensed PDFs to standards/)"))
+    n_pdf = len(list(retrieve.STANDARDS_DIR.glob("*.pdf")))
+    st.caption(f"Standards PDFs in standards/: {n_pdf}" + ("" if n_pdf else " (add your licensed PDFs)"))
     unpinned = [i for i in registry.clauses() if registry.is_standard(i) and not registry.is_pinned(i)]
     pinned = [i for i in registry.clauses() if registry.is_standard(i) and registry.is_pinned(i)]
     st.caption(f"Standards sections pinned: {len(pinned)}; not yet pinned: {len(unpinned)} "

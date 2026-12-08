@@ -54,3 +54,9 @@ def test_thresholds_match_pinned_text():
     from hydrant_agent import calcs
     assert calcs.OUTLET_FLOW_CONSTANT == registry.value("M17-PITOT-FLOW")
     assert list(calcs.ALLOWED_COEFFICIENTS) == registry.value("M17-OUTLET-COEFFICIENT")
+
+
+def test_records_with_retired_citations_still_display():
+    """Records staged before the registry changed may cite IDs that no longer exist."""
+    assert registry.pinned_quotes(["M17-TEST-RECORD", "M17-MIN-DROP"])[0]["clause_id"] == "M17-MIN-DROP"
+    assert "retired" in registry.cite("M17-TEST-RECORD")
