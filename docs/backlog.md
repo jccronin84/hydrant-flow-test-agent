@@ -45,7 +45,11 @@ whole pages in recorded demos; pinned quotes avoid this.
 - NFPA 291 (2019) pinned: 4.1.1-4.1.3 rating and minimum residual, 4.2.1 ordinary demand, 4.6.6-4.6.7 pitot
   range (new INFO_PITOT_RANGE), 4.10.2.3 rounding (available flow now reported to nearest 100/50 gpm), 4.10.2.4
   projection. NFPA 291 does not state a 10 psi minimum drop; that rule is cited to M17 only.
-- Still to pin: AWWA M31 (20 psi residual), AWWA M32 (field tests and calibration).
+- AWWA M31 (4th ed., 2008) Ch. 1 p. 2 and AWWA M32 (2017) 3.2.2 p. 67 and 3.4.1 p. 80 pinned. All 15 standards
+  entries are pinned. M32 3.2.2 supports keying tests to hydrant asset IDs and accepting flow read from
+  manufacturer-calibrated gauges (the reported-flow rule).
+- M31 and M32 PDFs are AES-protected; reading them needs the `cryptography` package (now in requirements).
+- The NFPA 291 Chapter 4 excerpt (newer edition) is image-only; citations stay on the full 2019 edition.
 
 ## Done (2026-12-07 morning)
 - Audit log: runs are selected by original file name, then by test (hydrant and test date), not by run ID.

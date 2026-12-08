@@ -31,14 +31,14 @@ def pre_calc_checks(ft: FieldTest, gis_result: dict) -> list[dict]:
     out = []
     status = gis_result.get("status")
     if not ft.residual_hydrant_id:
-        out.append(_f("ESC_MISSING_FIELD", "escalate", ["UTIL-REQUIRED-FIELDS", "M17-RECORD-READINGS"],
+        out.append(_f("ESC_MISSING_FIELD", "escalate", ["UTIL-REQUIRED-FIELDS", "M17-RECORD-READINGS", "M32-RECORD-TEST"],
                       "The test hydrant (where static and residual pressure were read) is not identified in the submission."))
     elif status == "not_found":
-        out.append(_f("ESC_UNKNOWN_HYDRANT", "escalate", "UTIL-GIS-ID",
+        out.append(_f("ESC_UNKNOWN_HYDRANT", "escalate", ["UTIL-GIS-ID", "M32-RECORD-TEST"],
                       f"Hydrant '{ft.residual_hydrant_id}' is not in the GIS hydrant layer. "
                       "Confirm the ID with the tester or GIS before logging."))
     elif status == "ambiguous":
-        out.append(_f("ESC_AMBIGUOUS_HYDRANT", "escalate", "UTIL-GIS-ID",
+        out.append(_f("ESC_AMBIGUOUS_HYDRANT", "escalate", ["UTIL-GIS-ID", "M32-RECORD-TEST"],
                       f"'{ft.residual_hydrant_id}' matches {len(gis_result['candidates'])} hydrants in GIS "
                       f"({', '.join(gis_result['candidates'])}). Confirm which hydrant was tested."))
 
@@ -54,7 +54,7 @@ def pre_calc_checks(ft: FieldTest, gis_result: dict) -> list[dict]:
     if not ft.test_date:
         missing.append("test date")
     if missing:
-        out.append(_f("ESC_MISSING_FIELD", "escalate", ["UTIL-REQUIRED-FIELDS", "M17-RECORD-READINGS"],
+        out.append(_f("ESC_MISSING_FIELD", "escalate", ["UTIL-REQUIRED-FIELDS", "M17-RECORD-READINGS", "M32-RECORD-TEST"],
                       "Missing required field(s): " + "; ".join(missing) + "."))
 
     units = (ft.pressure_units or "").strip().lower()
@@ -70,7 +70,7 @@ def pre_calc_checks(ft: FieldTest, gis_result: dict) -> list[dict]:
     if reported_only:
         gaps = sorted({g for o in reported_only for g, v in (("pitot pressure", o.pitot_psi),
                                                               ("outlet size", o.diameter_in)) if not v})
-        out.append(_f("FLAG_REPORTED_FLOW", "flag", ["UTIL-REPORTED-FLOW", "M17-PITOT-FLOW"],
+        out.append(_f("FLAG_REPORTED_FLOW", "flag", ["UTIL-REPORTED-FLOW", "M32-RECORD-TEST", "M17-PITOT-FLOW"],
                       f"Flow for {len(reported_only)} outlet(s) is taken as reported by the tester "
                       f"({', '.join(f'{o.reported_flow_gpm:,.0f} gpm' for o in reported_only)}); "
                       f"{' and '.join(gaps)} not provided, so the flow cannot be checked in code. "

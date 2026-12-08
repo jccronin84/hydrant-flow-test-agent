@@ -174,31 +174,48 @@ clauses:
     paraphrase: Report results to the nearest 100 gpm (1,000 gpm or more) or nearest 50 gpm (below 1,000 gpm).
     value: [1000, 100, 50]
 
-  # ------------------------------------------------------------------ AWWA M31, M32 (to pin)
+  # ------------------------------------------------------------------ AWWA M31, M32 (pinned 2026-12-07)
   - id: M31-FIRE-FLOW-RESIDUAL
     source: AWWA M31
-    edition: TBD
-    section: TBD
-    page: null
-    pdf_page: null
-    verified: false
-    quote: null
-    paraphrase: >-
-      Fire flow availability is judged at a minimum residual pressure of 20 psi in the distribution system
-      while the fire flow is drawn.
+    edition: 4th ed., 2008
+    section: Ch. 1, definition of required fire flow
+    page: 2
+    pdf_page: 15
+    verified: true
+    quote: >-
+      ... the rate of water flow, at a residual pressure of 20 psi (138 kPa) and for a specified duration, that
+      is necessary to control a major fire in a specific structure.
+    paraphrase: Required fire flow is defined at a residual pressure of 20 psi.
     value: 20
+
+  - id: M32-RECORD-TEST
+    source: AWWA M32
+    edition: 2017
+    section: 3.2.2 (field test documentation)
+    page: 67
+    pdf_page: 84
+    verified: true
+    quote: >-
+      Information relevant to calibration should be recorded, such as identification (e.g., asset number) of
+      flow hydrant(s) and residual hydrant(s), Pitot gauge pressure (or flow, for manufacturer-calibrated
+      pressure gauges), hydrant port diameter, test flow rate, residual pressure(s) ...
+    paraphrase: >-
+      A test record identifies the hydrants by asset number and records pitot pressure (or flow read from a
+      manufacturer-calibrated gauge), port diameter, test flow and residual pressure.
 
   - id: M32-FIELD-TEST-USE
     source: AWWA M32
-    edition: TBD
-    section: TBD
-    page: null
-    pdf_page: null
-    verified: false
-    quote: null
+    edition: 2017
+    section: 3.4.1 Fire Flow Tests
+    page: 80
+    pdf_page: 97
+    verified: true
+    quote: >-
+      For fire flow tests to be useful for calibration, critical boundary conditions, pump status, and
+      reservoir levels need to be known during the time of the test ...
     paraphrase: >-
-      Flow test results reflect system operation at the time of the test (tank levels, pumps, demands),
-      so tests on the same hydrant are compared with those conditions in mind.
+      Fire flow test results depend on system conditions at the time of the test, so those conditions matter
+      when comparing tests on the same hydrant over time.
 
   # ------------------------------------------------------------------ Utility practice (this project)
   - id: UTIL-REQUIRED-FIELDS
